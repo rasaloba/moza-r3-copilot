@@ -1,0 +1,616 @@
+{
+  "schemaVersion": 1,
+  "source": "apk-presets.csv",
+  "baseFolder": "R3_Base",
+  "count": 14,
+  "notes": [
+    "Solo los 14 presets oficiales R3; valores exactos del CSV, sin conversión.",
+    "maximumSteeringAngle y maximumGameSteeringAngle se guardan tal cual vienen en el preset (grados por lado según recopilación); la conversión al enviar sigue pendiente de validar (angle_send_mode=pending).",
+    "gameForceFeedbackFilter es informativo con apply=false: comando sin confirmar.",
+    "Columnas vacías del CSV para R3 omitidas (p. ej. softLimitStrength, driftMode, forceFeedbackMaping)."
+  ],
+  "presets": [
+    {
+      "id": "drift_ac",
+      "file": "Drift_AC.json",
+      "author": "Official",
+      "name": "AC-Offical",
+      "presetMode": "Drift",
+      "appFirmwareVersion": "1.2.0.78",
+      "controllerType": "motor",
+      "hardwareVersion": "RS21-D06-HW BM-CU-V01",
+      "version": "1.0",
+      "settings": {
+        "equalizerGains": [
+          100,
+          100,
+          100,
+          100,
+          100,
+          0
+        ],
+        "gameForceFeedbackReversal": false,
+        "gameForceFeedbackStrength": 100,
+        "initialSpeedDependentDamping": 0,
+        "maximumGameSteeringAngle": 450,
+        "maximumSteeringAngle": 450,
+        "maximumSteeringSpeed": 100,
+        "maximumTorque": 100,
+        "mechanicalDamper": 40,
+        "mechanicalFriction": 0,
+        "mechanicalSpringStrength": 0,
+        "naturalInertia": 200,
+        "safeDrivingEnabled": false,
+        "softLimitGameForceStrength": 0,
+        "softLimitStiffness": 100,
+        "speedDependentDamping": 0
+      },
+      "informative": {
+        "gameForceFeedbackFilter": {
+          "value": 46,
+          "apply": false,
+          "reason": "Comando BLE del filtro FFB sin confirmar; solo informativo, nunca escribir candidatos."
+        }
+      }
+    },
+    {
+      "id": "formula_1",
+      "file": "Formula_1.json",
+      "author": "Official",
+      "name": "F1-Offical",
+      "presetMode": "Formula 1",
+      "appFirmwareVersion": "1.2.0.78",
+      "controllerType": "motor",
+      "hardwareVersion": "RS21-D06-HW BM-CU-V01",
+      "version": "1.0",
+      "settings": {
+        "equalizerGains": [
+          110,
+          110,
+          110,
+          110,
+          100,
+          0
+        ],
+        "gameForceFeedbackReversal": false,
+        "gameForceFeedbackStrength": 100,
+        "initialSpeedDependentDamping": 200,
+        "maximumGameSteeringAngle": 180,
+        "maximumSteeringAngle": 180,
+        "maximumSteeringSpeed": 20,
+        "maximumTorque": 100,
+        "mechanicalDamper": 80,
+        "mechanicalFriction": 80,
+        "mechanicalSpringStrength": 0,
+        "naturalInertia": 300,
+        "safeDrivingEnabled": true,
+        "softLimitGameForceStrength": 0,
+        "softLimitStiffness": 100,
+        "speedDependentDamping": 20
+      },
+      "informative": {
+        "gameForceFeedbackFilter": {
+          "value": 46,
+          "apply": false,
+          "reason": "Comando BLE del filtro FFB sin confirmar; solo informativo, nunca escribir candidatos."
+        }
+      }
+    },
+    {
+      "id": "gt_ac",
+      "file": "GT_AC.json",
+      "author": "Official",
+      "name": "AC-Offical",
+      "presetMode": "GT",
+      "appFirmwareVersion": "1.2.0.78",
+      "controllerType": "motor",
+      "hardwareVersion": "RS21-D06-HW BM-CU-V01",
+      "version": "1.0",
+      "settings": {
+        "equalizerGains": [
+          90,
+          80,
+          140,
+          160,
+          120,
+          0
+        ],
+        "gameForceFeedbackReversal": false,
+        "gameForceFeedbackStrength": 100,
+        "initialSpeedDependentDamping": 0,
+        "maximumGameSteeringAngle": 450,
+        "maximumSteeringAngle": 450,
+        "maximumSteeringSpeed": 20,
+        "maximumTorque": 100,
+        "mechanicalDamper": 20,
+        "mechanicalFriction": 15,
+        "mechanicalSpringStrength": 0,
+        "naturalInertia": 300,
+        "safeDrivingEnabled": true,
+        "softLimitGameForceStrength": 0,
+        "softLimitStiffness": 100,
+        "speedDependentDamping": 0
+      },
+      "informative": {
+        "gameForceFeedbackFilter": {
+          "value": 46,
+          "apply": false,
+          "reason": "Comando BLE del filtro FFB sin confirmar; solo informativo, nunca escribir candidatos."
+        }
+      }
+    },
+    {
+      "id": "gt_acc",
+      "file": "GT_ACC.json",
+      "author": "Official",
+      "name": "ACC-Offical",
+      "presetMode": "GT",
+      "appFirmwareVersion": "1.2.0.78",
+      "controllerType": "motor",
+      "hardwareVersion": "RS21-D06-HW BM-CU-V01",
+      "version": "1.0",
+      "settings": {
+        "equalizerGains": [
+          130,
+          140,
+          160,
+          170,
+          150,
+          0
+        ],
+        "gameForceFeedbackReversal": false,
+        "gameForceFeedbackStrength": 100,
+        "initialSpeedDependentDamping": 0,
+        "maximumGameSteeringAngle": 450,
+        "maximumSteeringAngle": 450,
+        "maximumSteeringSpeed": 20,
+        "maximumTorque": 100,
+        "mechanicalDamper": 20,
+        "mechanicalFriction": 15,
+        "mechanicalSpringStrength": 0,
+        "naturalInertia": 300,
+        "safeDrivingEnabled": true,
+        "softLimitGameForceStrength": 0,
+        "softLimitStiffness": 100,
+        "speedDependentDamping": 0
+      },
+      "informative": {
+        "gameForceFeedbackFilter": {
+          "value": 46,
+          "apply": false,
+          "reason": "Comando BLE del filtro FFB sin confirmar; solo informativo, nunca escribir candidatos."
+        }
+      }
+    },
+    {
+      "id": "gt_ams2",
+      "file": "GT_AMS2.json",
+      "author": "Official",
+      "name": "AMS2-Offical",
+      "presetMode": "GT",
+      "appFirmwareVersion": "1.2.0.78",
+      "controllerType": "motor",
+      "hardwareVersion": "RS21-D06-HW BM-CU-V01",
+      "version": "1.0",
+      "settings": {
+        "equalizerGains": [
+          130,
+          140,
+          160,
+          170,
+          150,
+          0
+        ],
+        "gameForceFeedbackReversal": false,
+        "gameForceFeedbackStrength": 100,
+        "initialSpeedDependentDamping": 0,
+        "maximumGameSteeringAngle": 450,
+        "maximumSteeringAngle": 450,
+        "maximumSteeringSpeed": 20,
+        "maximumTorque": 100,
+        "mechanicalDamper": 40,
+        "mechanicalFriction": 45,
+        "mechanicalSpringStrength": 0,
+        "naturalInertia": 200,
+        "safeDrivingEnabled": true,
+        "softLimitGameForceStrength": 0,
+        "softLimitStiffness": 100,
+        "speedDependentDamping": 0
+      },
+      "informative": {
+        "gameForceFeedbackFilter": {
+          "value": 46,
+          "apply": false,
+          "reason": "Comando BLE del filtro FFB sin confirmar; solo informativo, nunca escribir candidatos."
+        }
+      }
+    },
+    {
+      "id": "gt_rf2",
+      "file": "GT_RF2.json",
+      "author": "Official",
+      "name": "RF2-Offical",
+      "presetMode": "GT",
+      "appFirmwareVersion": "1.2.0.78",
+      "controllerType": "motor",
+      "hardwareVersion": "RS21-D06-HW BM-CU-V01",
+      "version": "1.0",
+      "settings": {
+        "equalizerGains": [
+          130,
+          140,
+          160,
+          170,
+          150,
+          0
+        ],
+        "gameForceFeedbackReversal": true,
+        "gameForceFeedbackStrength": 100,
+        "initialSpeedDependentDamping": 0,
+        "maximumGameSteeringAngle": 450,
+        "maximumSteeringAngle": 450,
+        "maximumSteeringSpeed": 20,
+        "maximumTorque": 100,
+        "mechanicalDamper": 20,
+        "mechanicalFriction": 15,
+        "mechanicalSpringStrength": 0,
+        "naturalInertia": 300,
+        "safeDrivingEnabled": true,
+        "softLimitGameForceStrength": 0,
+        "softLimitStiffness": 100,
+        "speedDependentDamping": 0
+      },
+      "informative": {
+        "gameForceFeedbackFilter": {
+          "value": 46,
+          "apply": false,
+          "reason": "Comando BLE del filtro FFB sin confirmar; solo informativo, nunca escribir candidatos."
+        }
+      }
+    },
+    {
+      "id": "gt_iracing",
+      "file": "GT_iRacing.json",
+      "author": "Official",
+      "name": "iRacing-Offical",
+      "presetMode": "GT",
+      "appFirmwareVersion": "1.2.0.78",
+      "controllerType": "motor",
+      "hardwareVersion": "RS21-D06-HW BM-CU-V01",
+      "version": "1.0",
+      "settings": {
+        "equalizerGains": [
+          130,
+          140,
+          160,
+          170,
+          150,
+          0
+        ],
+        "gameForceFeedbackReversal": false,
+        "gameForceFeedbackStrength": 100,
+        "initialSpeedDependentDamping": 0,
+        "maximumGameSteeringAngle": 450,
+        "maximumSteeringAngle": 450,
+        "maximumSteeringSpeed": 20,
+        "maximumTorque": 100,
+        "mechanicalDamper": 20,
+        "mechanicalFriction": 15,
+        "mechanicalSpringStrength": 0,
+        "naturalInertia": 300,
+        "safeDrivingEnabled": true,
+        "softLimitGameForceStrength": 0,
+        "softLimitStiffness": 100,
+        "speedDependentDamping": 0
+      },
+      "informative": {
+        "gameForceFeedbackFilter": {
+          "value": 46,
+          "apply": false,
+          "reason": "Comando BLE del filtro FFB sin confirmar; solo informativo, nunca escribir candidatos."
+        }
+      }
+    },
+    {
+      "id": "karting",
+      "file": "Karting.json",
+      "author": "Official",
+      "name": "KartKraft-Offical",
+      "presetMode": "Karting",
+      "appFirmwareVersion": "1.2.0.78",
+      "controllerType": "motor",
+      "hardwareVersion": "RS21-D06-HW BM-CU-V01",
+      "version": "1.0",
+      "settings": {
+        "equalizerGains": [
+          100,
+          100,
+          100,
+          100,
+          100,
+          0
+        ],
+        "gameForceFeedbackReversal": false,
+        "gameForceFeedbackStrength": 100,
+        "initialSpeedDependentDamping": 0,
+        "maximumGameSteeringAngle": 90,
+        "maximumSteeringAngle": 90,
+        "maximumSteeringSpeed": 10,
+        "maximumTorque": 100,
+        "mechanicalDamper": 70,
+        "mechanicalFriction": 70,
+        "mechanicalSpringStrength": 0,
+        "naturalInertia": 400,
+        "safeDrivingEnabled": true,
+        "softLimitGameForceStrength": 0,
+        "softLimitStiffness": 500,
+        "speedDependentDamping": 70
+      },
+      "informative": {
+        "gameForceFeedbackFilter": {
+          "value": 30,
+          "apply": false,
+          "reason": "Comando BLE del filtro FFB sin confirmar; solo informativo, nunca escribir candidatos."
+        }
+      }
+    },
+    {
+      "id": "performance_ac",
+      "file": "Performance_AC.json",
+      "author": "Official",
+      "name": "AC-Offical",
+      "presetMode": "Performance",
+      "appFirmwareVersion": "1.2.0.78",
+      "controllerType": "motor",
+      "hardwareVersion": "RS21-D06-HW BM-CU-V01",
+      "version": "1.0",
+      "settings": {
+        "equalizerGains": [
+          90,
+          80,
+          140,
+          160,
+          120,
+          0
+        ],
+        "gameForceFeedbackReversal": false,
+        "gameForceFeedbackStrength": 100,
+        "initialSpeedDependentDamping": 0,
+        "maximumGameSteeringAngle": 450,
+        "maximumSteeringAngle": 450,
+        "maximumSteeringSpeed": 20,
+        "maximumTorque": 100,
+        "mechanicalDamper": 20,
+        "mechanicalFriction": 15,
+        "mechanicalSpringStrength": 0,
+        "naturalInertia": 300,
+        "safeDrivingEnabled": true,
+        "softLimitGameForceStrength": 0,
+        "softLimitStiffness": 100,
+        "speedDependentDamping": 0
+      },
+      "informative": {
+        "gameForceFeedbackFilter": {
+          "value": 46,
+          "apply": false,
+          "reason": "Comando BLE del filtro FFB sin confirmar; solo informativo, nunca escribir candidatos."
+        }
+      }
+    },
+    {
+      "id": "performance_acc",
+      "file": "Performance_ACC.json",
+      "author": "Official",
+      "name": "ACC-Offical",
+      "presetMode": "Performance",
+      "appFirmwareVersion": "1.2.0.78",
+      "controllerType": "motor",
+      "hardwareVersion": "RS21-D06-HW BM-CU-V01",
+      "version": "1.0",
+      "settings": {
+        "equalizerGains": [
+          130,
+          140,
+          160,
+          170,
+          150,
+          0
+        ],
+        "gameForceFeedbackReversal": false,
+        "gameForceFeedbackStrength": 100,
+        "initialSpeedDependentDamping": 0,
+        "maximumGameSteeringAngle": 450,
+        "maximumSteeringAngle": 450,
+        "maximumSteeringSpeed": 20,
+        "maximumTorque": 100,
+        "mechanicalDamper": 20,
+        "mechanicalFriction": 15,
+        "mechanicalSpringStrength": 0,
+        "naturalInertia": 300,
+        "safeDrivingEnabled": true,
+        "softLimitGameForceStrength": 0,
+        "softLimitStiffness": 100,
+        "speedDependentDamping": 0
+      },
+      "informative": {
+        "gameForceFeedbackFilter": {
+          "value": 46,
+          "apply": false,
+          "reason": "Comando BLE del filtro FFB sin confirmar; solo informativo, nunca escribir candidatos."
+        }
+      }
+    },
+    {
+      "id": "performance_ams2",
+      "file": "Performance_AMS2.json",
+      "author": "Official",
+      "name": "AMS2-Offical",
+      "presetMode": "Performance",
+      "appFirmwareVersion": "1.2.0.78",
+      "controllerType": "motor",
+      "hardwareVersion": "RS21-D06-HW BM-CU-V01",
+      "version": "1.0",
+      "settings": {
+        "equalizerGains": [
+          130,
+          140,
+          160,
+          170,
+          150,
+          0
+        ],
+        "gameForceFeedbackReversal": false,
+        "gameForceFeedbackStrength": 100,
+        "initialSpeedDependentDamping": 0,
+        "maximumGameSteeringAngle": 450,
+        "maximumSteeringAngle": 450,
+        "maximumSteeringSpeed": 20,
+        "maximumTorque": 100,
+        "mechanicalDamper": 40,
+        "mechanicalFriction": 45,
+        "mechanicalSpringStrength": 0,
+        "naturalInertia": 200,
+        "safeDrivingEnabled": true,
+        "softLimitGameForceStrength": 0,
+        "softLimitStiffness": 100,
+        "speedDependentDamping": 0
+      },
+      "informative": {
+        "gameForceFeedbackFilter": {
+          "value": 46,
+          "apply": false,
+          "reason": "Comando BLE del filtro FFB sin confirmar; solo informativo, nunca escribir candidatos."
+        }
+      }
+    },
+    {
+      "id": "performance_rf2",
+      "file": "Performance_RF2.json",
+      "author": "Official",
+      "name": "RF2-Offical",
+      "presetMode": "Performance",
+      "appFirmwareVersion": "1.2.0.78",
+      "controllerType": "motor",
+      "hardwareVersion": "RS21-D06-HW BM-CU-V01",
+      "version": "1.0",
+      "settings": {
+        "equalizerGains": [
+          130,
+          140,
+          160,
+          170,
+          150,
+          0
+        ],
+        "gameForceFeedbackReversal": true,
+        "gameForceFeedbackStrength": 100,
+        "initialSpeedDependentDamping": 0,
+        "maximumGameSteeringAngle": 720,
+        "maximumSteeringAngle": 720,
+        "maximumSteeringSpeed": 20,
+        "maximumTorque": 100,
+        "mechanicalDamper": 20,
+        "mechanicalFriction": 15,
+        "mechanicalSpringStrength": 0,
+        "naturalInertia": 300,
+        "safeDrivingEnabled": true,
+        "softLimitGameForceStrength": 0,
+        "softLimitStiffness": 100,
+        "speedDependentDamping": 0
+      },
+      "informative": {
+        "gameForceFeedbackFilter": {
+          "value": 46,
+          "apply": false,
+          "reason": "Comando BLE del filtro FFB sin confirmar; solo informativo, nunca escribir candidatos."
+        }
+      }
+    },
+    {
+      "id": "performance_iracing",
+      "file": "Performance_iRacing.json",
+      "author": "Official",
+      "name": "iRacing-Offical",
+      "presetMode": "Performance",
+      "appFirmwareVersion": "1.2.0.78",
+      "controllerType": "motor",
+      "hardwareVersion": "RS21-D06-HW BM-CU-V01",
+      "version": "1.0",
+      "settings": {
+        "equalizerGains": [
+          130,
+          140,
+          160,
+          170,
+          150,
+          0
+        ],
+        "gameForceFeedbackReversal": false,
+        "gameForceFeedbackStrength": 100,
+        "initialSpeedDependentDamping": 0,
+        "maximumGameSteeringAngle": 540,
+        "maximumSteeringAngle": 540,
+        "maximumSteeringSpeed": 20,
+        "maximumTorque": 100,
+        "mechanicalDamper": 20,
+        "mechanicalFriction": 15,
+        "mechanicalSpringStrength": 0,
+        "naturalInertia": 300,
+        "safeDrivingEnabled": true,
+        "softLimitGameForceStrength": 0,
+        "softLimitStiffness": 100,
+        "speedDependentDamping": 0
+      },
+      "informative": {
+        "gameForceFeedbackFilter": {
+          "value": 46,
+          "apply": false,
+          "reason": "Comando BLE del filtro FFB sin confirmar; solo informativo, nunca escribir candidatos."
+        }
+      }
+    },
+    {
+      "id": "rally",
+      "file": "Rally.json",
+      "author": "Official",
+      "name": "DR2-Offical",
+      "presetMode": "Rally",
+      "appFirmwareVersion": "1.2.0.68",
+      "controllerType": "motor",
+      "hardwareVersion": "RS21-D06-HW BM-CU-V01",
+      "version": "1.0",
+      "settings": {
+        "equalizerGains": [
+          150,
+          120,
+          150,
+          150,
+          200,
+          0
+        ],
+        "gameForceFeedbackReversal": false,
+        "gameForceFeedbackStrength": 96,
+        "initialSpeedDependentDamping": 0,
+        "maximumGameSteeringAngle": 270,
+        "maximumSteeringAngle": 270,
+        "maximumSteeringSpeed": 100,
+        "maximumTorque": 100,
+        "mechanicalDamper": 20,
+        "mechanicalFriction": 25,
+        "mechanicalSpringStrength": 0,
+        "naturalInertia": 100,
+        "safeDrivingEnabled": true,
+        "softLimitGameForceStrength": 0,
+        "softLimitStiffness": 100,
+        "speedDependentDamping": 0
+      },
+      "informative": {
+        "gameForceFeedbackFilter": {
+          "value": 42,
+          "apply": false,
+          "reason": "Comando BLE del filtro FFB sin confirmar; solo informativo, nunca escribir candidatos."
+        }
+      }
+    }
+  ]
+}

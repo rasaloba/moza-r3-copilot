@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Variantes nocturnas: mismo nombre, valor oscuro de ui/Theme.kt. -->
+<resources>
+    <color name="moza_primary">#9CC8F0</color>
+    <color name="moza_primary_dark">#0B1526</color>
+    <color name="moza_background">#121212</color>
+    <color name="moza_surface">#1C1C1C</color>
+    <color name="moza_on_background">#F2F2F2</color>
+    <color name="moza_on_background_secondary">#E0E0E0</color>
+    <color name="splash_background">#121212</color>
+</resources>

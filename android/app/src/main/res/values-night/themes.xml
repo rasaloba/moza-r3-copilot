@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Modo oscuro del sistema: Theme.MozaR3 pasa a los colores oscuros de
+  Compose (primary #9CC8F0, background #121212, texto #F2F2F2), para que
+  arranque y splash coincidan con isSystemInDarkTheme() de ui/Theme.kt.
+-->
+<resources>
+
+    <style name="Theme.MozaR3" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">@color/moza_primary</item>
+        <item name="android:colorPrimaryDark">@color/moza_primary_dark</item>
+        <item name="android:colorAccent">@color/moza_primary</item>
+        <item name="android:colorBackground">@color/moza_background</item>
+        <item name="android:windowBackground">@color/moza_background</item>
+        <item name="android:textColorPrimary">@color/moza_on_background</item>
+        <item name="android:textColorSecondary">@color/moza_on_background_secondary</item>
+        <item name="android:textColorHint">#9AA4B0</item>
+        <item name="android:colorControlNormal">@color/moza_on_background_secondary</item>
+        <item name="android:colorControlActivated">@color/moza_primary</item>
+        <item name="android:colorControlHighlight">#339CC8F0</item>
+        <item name="android:statusBarColor">@color/moza_background</item>
+        <item name="android:navigationBarColor">@color/moza_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+
+    <style name="Theme.MozaR3.Splash" parent="Theme.MozaR3">
+        <item name="android:windowBackground">@drawable/splash_background</item>
+    </style>
+
+</resources>

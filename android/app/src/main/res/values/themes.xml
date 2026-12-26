@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Tema de plataforma para arranque/splash; la UI real es Compose
+  (ui/Theme.kt) y estos colores son los suyos para que no haya salto
+  visual: claro primary #0B4F8C, background #FAFAF7, texto #1A1A1A.
+  En modo oscuro del sistema manda values-night/themes.xml.
+  El estado nunca se comunica solo con color: lleva texto.
+-->
+<resources>
+
+    <style name="Theme.MozaR3" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/moza_primary</item>
+        <item name="android:colorPrimaryDark">@color/moza_primary_dark</item>
+        <item name="android:colorAccent">@color/moza_primary</item>
+        <item name="android:colorBackground">@color/moza_background</item>
+        <item name="android:windowBackground">@color/moza_background</item>
+        <item name="android:textColorPrimary">@color/moza_on_background</item>
+        <item name="android:textColorSecondary">@color/moza_on_background_secondary</item>
+        <item name="android:textColorHint">#5A646F</item>
+        <item name="android:colorControlNormal">@color/moza_on_background_secondary</item>
+        <item name="android:colorControlActivated">@color/moza_primary</item>
+        <item name="android:colorControlHighlight">#1F0B4F8C</item>
+        <item name="android:statusBarColor">@color/moza_background</item>
+        <item name="android:navigationBarColor">@color/moza_background</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+
+    <!-- Oscuro forzado, por si el código lo elige sin modo noche del sistema. -->
+    <style name="Theme.MozaR3.Dark" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">#9CC8F0</item>
+        <item name="android:colorPrimaryDark">#0B1526</item>
+        <item name="android:colorAccent">#9CC8F0</item>
+        <item name="android:colorBackground">#121212</item>
+        <item name="android:windowBackground">#121212</item>
+        <item name="android:textColorPrimary">#F2F2F2</item>
+        <item name="android:textColorSecondary">#E0E0E0</item>
+        <item name="android:textColorHint">#9AA4B0</item>
+        <item name="android:colorControlNormal">#E0E0E0</item>
+        <item name="android:colorControlActivated">#9CC8F0</item>
+        <item name="android:colorControlHighlight">#339CC8F0</item>
+        <item name="android:statusBarColor">#121212</item>
+        <item name="android:navigationBarColor">#121212</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+
+    <!--
+      Tema de la actividad lanzadora: splash simple. Antes de Android 12
+      se ve drawable/splash_background como fondo de ventana hasta que
+      Compose pinta; en Android 12+ values-v31 añade la API del sistema.
+    -->
+    <style name="Theme.MozaR3.Splash" parent="Theme.MozaR3">
+        <item name="android:windowBackground">@drawable/splash_background</item>
+    </style>
+
+</resources>

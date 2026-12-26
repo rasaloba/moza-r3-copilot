@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Colores de plataforma alineados con el tema Compose (ui/Theme.kt):
+  claro primary #0B4F8C / background #FAFAF7; oscuro primary #9CC8F0 /
+  background #121212. Solo se usan en arranque, splash e icono; la UI
+  real la pinta Compose.
+-->
+<resources>
+    <color name="moza_primary">#0B4F8C</color>
+    <color name="moza_primary_dark">#062F52</color>
+    <color name="moza_background">#FAFAF7</color>
+    <color name="moza_surface">#FFFFFF</color>
+    <color name="moza_on_background">#1A1A1A</color>
+    <color name="moza_on_background_secondary">#333333</color>
+    <color name="moza_accent">#F2A900</color>
+
+    <!-- Fondo del icono adaptable: claro para que el volante azul contraste. -->
+    <color name="ic_launcher_background">#D6E8F7</color>
+
+    <!-- Fondo de la pantalla de arranque (splash). -->
+    <color name="splash_background">#FAFAF7</color>
+</resources>

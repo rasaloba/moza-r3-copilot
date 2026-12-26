@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Silueta monocroma para iconos temáticos (Android 13+): solo importa el
+  canal alfa; el sistema aplica el color del tema. Mismo volante que el
+  primer plano, dentro de la zona segura 24-84 de 108.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path
+        android:pathData="M54,26 A28,28 0 1,0 54,82 A28,28 0 1,0 54,26"
+        android:strokeWidth="7"
+        android:strokeColor="#FF000000"
+        android:fillColor="@android:color/transparent" />
+    <path
+        android:pathData="M30,58 L47,55"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"
+        android:strokeColor="#FF000000" />
+    <path
+        android:pathData="M78,58 L61,55"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"
+        android:strokeColor="#FF000000" />
+    <path
+        android:pathData="M54,78 L54,61"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"
+        android:strokeColor="#FF000000" />
+    <path
+        android:pathData="M54,47 A7,7 0 1,0 54,61 A7,7 0 1,0 54,47"
+        android:fillColor="#FF000000" />
+    <path
+        android:pathData="M54,23 L54,31"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:strokeColor="#FF000000" />
+</vector>
