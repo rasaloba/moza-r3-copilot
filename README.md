@@ -12,6 +12,13 @@ App Android **no oficial** para ajustar una base **MOZA R3** por Bluetooth LE y 
 
 > **No afiliada a MOZA Racing / Gudsen.** MOZA, Assetto Corsa y demás nombres son marcas de sus propietarios. Proyecto comunitario de interoperabilidad, sin garantía. La app oficial sigue siendo la referencia para calibración, firmware y operaciones delicadas.
 
+
+## 📸 La app en imágenes
+
+| Selector de coches | Detalle de un coche | Copiloto por voz |
+|---|---|---|
+| ![Selector de coches](docs/screenshots/coches.png) | ![Detalle Ferrari 488 GT3 Evo](docs/screenshots/detalle-coche.png) | ![Copiloto por voz](docs/screenshots/copiloto-voz.png) |
+
 ## Qué hace
 
 - Conecta por BLE con la base y lee/escribe solo parámetros confirmados, verificando cada escritura por lectura de vuelta (la base no devuelve ack válido).
