@@ -2,7 +2,7 @@
 
 ¡Hola! Soy Alberto y esta es **mi primera aplicación** 🙂 La he hecho porque juego en Xbox con un Moza R3 y me apetecía poder ajustar el volante a mi manera, con perfiles para cada coche y un copiloto por voz que entienda cómo se comporta el coche en pista.
 
-Todavía es un borrador y seguro que tiene cosas por pulir, pero me hace mucha ilusión compartirlo. Espero de corazón que os guste y que os resulte útil. Si lo probáis, me encantaría que me comentarais qué os parece: qué cambios os gustaría ver, qué cosas echáis en falta y qué mejoraríais. Toda idea, crítica constructiva o reporte de fallo es bienvenido en la pestaña **Issues**. ¡Gracias por pasaros!
+Todavía es un borrador y seguro que tiene cosas por pulir, pero me hace mucha ilusión compartirlo. Espero de corazón que os guste y que os resulte útil. Si lo probáis, me encantaría que me comentarais qué os parece: qué cambios os gustaría ver, qué cosas echáis en falta y qué mejoraríais. Toda idea, crítica constructiva o reporte de fallo es bienvenido en la pestaña [**Issues**](../../issues). ¡Gracias por pasaros!
 
 ## ⬇️ Descargar la APK
 
@@ -51,3 +51,8 @@ cd android
 ## Licencia
 
 Código bajo licencia MIT (ver `LICENSE`). Los datos de perfiles son compilación original del proyecto; los valores de presets oficiales se incluyen como referencia factual de interoperabilidad y siguen siendo de sus respectivos propietarios.
+
+
+## 💬 Comentarios, ideas y fallos
+
+¿Lo has probado? Cuéntame qué te parece en [**Issues**](../../issues/new/choose): qué cambios te gustaría ver, qué echas en falta, qué mejorarías o qué fallo has encontrado. Hay plantillas para ideas y para fallos, en español o en inglés, como prefieras. ¡Gracias!
