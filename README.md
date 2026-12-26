@@ -1,5 +1,13 @@
 # Moza R3 Companion (borrador)
 
+¡Hola! Soy Alberto y esta es **mi primera aplicación** 🙂 La he hecho porque juego en Xbox con un Moza R3 y me apetecía poder ajustar el volante a mi manera, con perfiles para cada coche y un copiloto por voz que entienda cómo se comporta el coche en pista.
+
+Todavía es un borrador y seguro que tiene cosas por pulir, pero me hace mucha ilusión compartirlo. Espero de corazón que os guste y que os resulte útil. Si lo probáis, me encantaría que me comentarais qué os parece: qué cambios os gustaría ver, qué cosas echáis en falta y qué mejoraríais. Toda idea, crítica constructiva o reporte de fallo es bienvenido en la pestaña **Issues**. ¡Gracias por pasaros!
+
+## ⬇️ Descargar la APK
+
+Puedes descargar la versión actual (v1.0) lista para instalar en Android desde la sección **[Releases](../../releases/latest)** de este repositorio. Es una APK de depuración sin firmar para la Play Store, así que Android te pedirá permitir la instalación desde el navegador. Úsala bajo tu responsabilidad y lee antes el aviso de seguridad de más abajo.
+
 App Android **no oficial** para ajustar una base **MOZA R3** por Bluetooth LE y cargar perfiles realistas por coche de **Assetto Corsa** y **Assetto Corsa Competizione** (232 coches), con control manual y copiloto por voz en español.
 
 > **No afiliada a MOZA Racing / Gudsen.** MOZA, Assetto Corsa y demás nombres son marcas de sus propietarios. Proyecto comunitario de interoperabilidad, sin garantía. La app oficial sigue siendo la referencia para calibración, firmware y operaciones delicadas.
