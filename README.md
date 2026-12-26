@@ -6,7 +6,7 @@ Todavía es un borrador y seguro que tiene cosas por pulir, pero me hace mucha i
 
 ## ⬇️ Descargar la APK
 
-Puedes descargar la versión actual (v1.0) lista para instalar en Android desde la sección **[Releases](../../releases/latest)** de este repositorio. Es una APK de depuración sin firmar para la Play Store, así que Android te pedirá permitir la instalación desde el navegador. Úsala bajo tu responsabilidad y lee antes el aviso de seguridad de más abajo.
+Puedes descargar la versión actual (v1.1) lista para instalar en Android desde la sección **[Releases](../../releases/latest)** de este repositorio. Es una APK de depuración sin firmar para la Play Store, así que Android te pedirá permitir la instalación desde el navegador. Úsala bajo tu responsabilidad y lee antes el aviso de seguridad de más abajo.
 
 App Android **no oficial** para ajustar una base **MOZA R3** por Bluetooth LE y cargar perfiles realistas por coche de **Assetto Corsa** y **Assetto Corsa Competizione** (232 coches), con control manual y copiloto por voz en español.
 
@@ -38,7 +38,12 @@ Es hardware de force feedback: úsala con el volante quieto, sin partida activa 
 
 ## Estado
 
-Borrador v1.0 probado en un R3 de Xbox (aro ESX, pedales SR-P Lite + Performance Kit). 291 tests unitarios. Pendientes conocidos: escala del muelle de centrado, comando de Road Sensitivity/filtro FFB, LEDs del aro y salida en vivo de pedales por validar en más hardware.
+Borrador v1.1 probado en un R3 de Xbox (aro ESX, pedales SR-P Lite + Performance Kit). 295 tests unitarios.
+
+### Novedades v1.1
+
+- Fotos fotorrealistas de estudio para los 232 coches de AC y ACC, en el selector y en la ficha de cada coche, sustituyendo las miniaturas vectoriales.
+- 490 imágenes WebP ligeras (miniatura + ficha, incluidas variantes Step/Stage) integradas en la app, sin conexión ni descargas. Pendientes conocidos: escala del muelle de centrado, comando de Road Sensitivity/filtro FFB, LEDs del aro y salida en vivo de pedales por validar en más hardware.
 
 ## Compilar
 

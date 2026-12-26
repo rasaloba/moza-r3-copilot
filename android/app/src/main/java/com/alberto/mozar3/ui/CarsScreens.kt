@@ -428,6 +428,7 @@ private fun CarRow(
                     .clip(RoundedCornerShape(12.dp)),
                 false,
                 decorative = true,
+                profileId = car.id,
             )
             Column(
                 modifier = Modifier.weight(1f),
@@ -593,6 +594,7 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = onBack) { Text("‹ Volver")
                 .height(190.dp)
                 .clip(RoundedCornerShape(16.dp)),
             true,
+            profileId = car.id,
         )
 
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
