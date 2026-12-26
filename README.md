@@ -1,4 +1,4 @@
-# Moza R3 Companion (borrador)
+# Moza R3 Copilot (borrador)
 
 ¡Hola! Soy Alberto y esta es **mi primera aplicación** 🙂 La he hecho porque juego en Xbox con un Moza R3 y me apetecía poder ajustar el volante a mi manera, con perfiles para cada coche y un copiloto por voz que entienda cómo se comporta el coche en pista.
 
