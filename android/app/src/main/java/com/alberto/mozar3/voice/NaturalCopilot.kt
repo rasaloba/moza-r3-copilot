@@ -83,13 +83,19 @@ object NaturalCopilot {
         history: List<PastTrial> = emptyList(),
         language: VoiceLanguage = VoiceLanguage.ES,
     ): NaturalUnderstanding? {
-        if (language == VoiceLanguage.EN) {
-            val es = understand(EnglishVoice.toSpanish(text), history) ?: return null
-            return es.copy(
-                advice = es.advice?.let { localizeAdvice(it) },
-                plan = es.plan?.let { localizePlan(it) },
-            )
-        }
+        // Inglés: la comprensión corre sobre la forma canónica ES (misma
+        // seguridad), pero todo texto que sale se compone en inglés
+        // completo más abajo; nada de traducir párrafos palabra a palabra.
+        val input = if (language == VoiceLanguage.EN) EnglishVoice.toSpanish(text) else text
+        return understandCanonical(input, history, language)
+    }
+
+    private fun understandCanonical(
+        text: String,
+        history: List<PastTrial>,
+        language: VoiceLanguage,
+    ): NaturalUnderstanding? {
+        val en = language == VoiceLanguage.EN
         val segments = segment(text)
         if (segments.isEmpty()) return null
 
@@ -125,22 +131,37 @@ object NaturalCopilot {
                 null
             }
         }
-        val primary = advices.maxWithOrNull(
+        val primaryEs = advices.maxWithOrNull(
             compareBy<SymptomAdvice> { specificity(it.symptom) }
                 .thenBy { advices.indexOf(it) }
         ) ?: advices.last()
-        val secondary = advices.filter { it.symptom != primary.symptom }
+        val secondary = advices.filter { it.symptom != primaryEs.symptom }
             .map { it.symptom }
+        // Textos del consejo ya en el idioma de salida (EN completo).
+        val primary = if (en) SymptomCopilot.englishAdvice(primaryEs) else primaryEs
 
-        val plan = planFor(primary, history)
+        val plan = planFor(primary, history, language)
         val firstDelta = plan.steps.firstOrNull()?.delta ?: emptyMap()
         val cause = primary.diagnosis.substringBefore(". ") + "."
         val spoken = buildString {
             plan.vetoed.firstOrNull()?.let { append(it).append(' ') }
             if (firstDelta.isEmpty()) {
-                append("Para este síntoma ya probamos lo prudente en la base ")
-                append("y no quiero repetir lo que no funcionó. ")
-                append("Queda la parte del juego, que te la dejo en pantalla.")
+                if (en) {
+                    append("For this symptom we've already tried the sensible ")
+                    append("base adjustments and I don't want to repeat what ")
+                    append("didn't work. That leaves the in-game part, which ")
+                    append("I've put on screen for you.")
+                } else {
+                    append("Para este síntoma ya probamos lo prudente en la base ")
+                    append("y no quiero repetir lo que no funcionó. ")
+                    append("Queda la parte del juego, que te la dejo en pantalla.")
+                }
+            } else if (en) {
+                append(cause).append(' ')
+                append("Test 1, a single change: ")
+                append(SymptomCopilot.describeDeltas(firstDelta, language)).append(". ")
+                append("Do two or three laps through the same corner and tell me ")
+                append("“worked”, “same” or “worse”. Shall I apply it?")
             } else {
                 append(cause).append(' ')
                 append("Prueba 1, un solo cambio: ")
@@ -152,8 +173,13 @@ object NaturalCopilot {
         val advice = primary.copy(
             diagnosis = primary.diagnosis +
                 (if (secondary.isNotEmpty()) {
-                    "\nTambién he oído otro síntoma; lo tratamos después, " +
-                        "un cambio cada vez para saber qué funciona."
+                    if (en) {
+                        "\nI also heard another symptom; we'll deal with it " +
+                            "afterwards, one change at a time so we know what works."
+                    } else {
+                        "\nTambién he oído otro síntoma; lo tratamos después, " +
+                            "un cambio cada vez para saber qué funciona."
+                    }
                 } else {
                     ""
                 }) +
@@ -173,7 +199,7 @@ object NaturalCopilot {
      * Si la última vez ese mismo ajuste funcionó, el veto se levanta.
      */
     fun planFor(advice: SymptomAdvice, history: List<PastTrial>, language: VoiceLanguage = VoiceLanguage.ES): TrialPlan {
-        if (language == VoiceLanguage.EN) return localizePlan(planFor(advice, history))
+        val en = language == VoiceLanguage.EN
         val candidates = mutableListOf<Map<String, Int>>()
         for ((id, delta) in advice.baseDeltas) candidates += mapOf(id to delta)
         for (alt in ALTERNATIVES[advice.symptom].orEmpty()) {
@@ -186,41 +212,73 @@ object NaturalCopilot {
             val (id, delta) = candidate.entries.first()
             val verdict = lastVerdict(advice.symptom, id, delta, history)
             if (verdict != null && verdict != SymptomFeedback.FUNCIONO) {
-                vetoed += "No me parece buena idea repetir " +
-                    "${SymptomCopilot.describeDeltas(candidate)} porque ya " +
-                    when (verdict) {
-                        SymptomFeedback.PEOR -> "fue a peor"
-                        SymptomFeedback.IGUAL -> "quedó igual"
-                        else -> "no funcionó"
-                    } +
-                    " en este coche para este síntoma."
+                vetoed += if (en) {
+                    "I don't think repeating " +
+                        "${SymptomCopilot.describeDeltas(candidate, language)} is a good idea because it already " +
+                        when (verdict) {
+                            SymptomFeedback.PEOR -> "made it worse"
+                            SymptomFeedback.IGUAL -> "made no difference"
+                            else -> "didn't work"
+                        } +
+                        " on this car for this symptom."
+                } else {
+                    "No me parece buena idea repetir " +
+                        "${SymptomCopilot.describeDeltas(candidate)} porque ya " +
+                        when (verdict) {
+                            SymptomFeedback.PEOR -> "fue a peor"
+                            SymptomFeedback.IGUAL -> "quedó igual"
+                            else -> "no funcionó"
+                        } +
+                        " en este coche para este síntoma."
+                }
             } else {
                 steps += TrialStep(
                     delta = candidate,
-                    instruction = "Aplica solo " +
-                        SymptomCopilot.describeDeltas(candidate) +
-                        ", da dos o tres vueltas a la misma curva y dime " +
-                        "«funcionó», «igual» o «peor».",
+                    instruction = if (en) {
+                        "Apply only " +
+                            SymptomCopilot.describeDeltas(candidate, language) +
+                            ", do two or three laps through the same corner and tell me " +
+                            "“worked”, “same” or “worse”."
+                    } else {
+                        "Aplica solo " +
+                            SymptomCopilot.describeDeltas(candidate) +
+                            ", da dos o tres vueltas a la misma curva y dime " +
+                            "«funcionó», «igual» o «peor»."
+                    },
                 )
             }
         }
 
         val explanation = buildString {
-            append("Plan de prueba, un cambio cada vez:")
+            append(if (en) "Test plan, one change at a time:"
+                   else "Plan de prueba, un cambio cada vez:")
             if (steps.isEmpty()) {
-                append("\n- Sin pasos nuevos en la base: lo prudente ya se " +
-                    "probó en este coche. Toca la parte del juego o deshacer.")
+                append(if (en) {
+                    "\n- No new base steps: the sensible options have already " +
+                        "been tried on this car. It's the in-game part, or undo."
+                } else {
+                    "\n- Sin pasos nuevos en la base: lo prudente ya se " +
+                        "probó en este coche. Toca la parte del juego o deshacer."
+                })
             } else {
                 steps.forEachIndexed { i, step ->
                     append("\n${i + 1}. ${step.instruction}")
                     if (i == 0) {
-                        append(" Si funciona, lo guardamos; si no, lo " +
-                            "deshacemos y pasamos al siguiente paso sin " +
-                            "repetir este.")
+                        append(if (en) {
+                            " If it works, we keep it; if not, we undo it and " +
+                                "move to the next step without repeating this one."
+                        } else {
+                            " Si funciona, lo guardamos; si no, lo " +
+                                "deshacemos y pasamos al siguiente paso sin " +
+                                "repetir este."
+                        })
                     }
                 }
             }
-            vetoed.forEach { append("\n- Vetado por tu memoria: $it") }
+            vetoed.forEach {
+                append(if (en) "\n- Vetoed by your memory: $it"
+                       else "\n- Vetado por tu memoria: $it")
+            }
         }
         return TrialPlan(steps, vetoed, explanation)
     }
@@ -477,15 +535,4 @@ object NaturalCopilot {
         ),
     )
 
-    private fun localizeAdvice(a: SymptomAdvice): SymptomAdvice = a.copy(
-        diagnosis = EnglishVoice.fromSpanish(a.diagnosis),
-        gameSetupHint = EnglishVoice.fromSpanish(a.gameSetupHint),
-        spokenSummary = EnglishVoice.fromSpanish(a.spokenSummary),
-    )
-
-    private fun localizePlan(p: TrialPlan): TrialPlan = p.copy(
-        steps = p.steps.map { it.copy(instruction = EnglishVoice.fromSpanish(it.instruction)) },
-        vetoed = p.vetoed.map { EnglishVoice.fromSpanish(it) },
-        explanation = EnglishVoice.fromSpanish(p.explanation),
-    )
 }

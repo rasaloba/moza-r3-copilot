@@ -1,6 +1,8 @@
 package com.alberto.mozar3.ui
 
+import com.alberto.mozar3.ui.strings.UiLanguage
 import com.alberto.mozar3.ui.strings.t
+import com.alberto.mozar3.voice.VoiceLanguage
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.heightIn
@@ -135,26 +137,30 @@ data class HomeBaseParam(
         val interpreted = raw.toDouble() / rawScaleDivisor
         val interpretedText = if (interpreted % 1.0 == 0.0) {
             interpreted.toInt().toString()
+        } else if (UiLanguage.current == VoiceLanguage.EN) {
+            "%.1f".format(interpreted)
         } else {
             "%.1f".format(interpreted).replace('.', ',')
         }
         return if (scaleConfirmed) {
-            "$raw crudo · $interpretedText$unit"
+            "$raw " + t("crudo") + " · $interpretedText$unit"
         } else {
-            "$raw crudo · ≈$interpretedText$unit provisional"
+            "$raw " + t("crudo") + " · ≈$interpretedText$unit " + t("provisional")
         }
     }
 
     /** Rango en unidades de cable; nunca rotula 0–100 si el crudo llega a 700. */
-    fun rangeLabel(): String = rangeLabelEs ?: when {
-        rawScaleDivisor <= 1 -> "Rango seguro: $safeMin–$safeMax$unit"
+    fun rangeLabel(): String = rangeLabelEs?.let { t(it) } ?: when {
+        rawScaleDivisor <= 1 -> t("Rango seguro: ") + "$safeMin–$safeMax$unit"
         scaleConfirmed ->
-            "Rango oficial: ${safeMin / rawScaleDivisor}–${safeMax / rawScaleDivisor}$unit " +
-                "($safeMin–$safeMax crudo, escala ×$rawScaleDivisor confirmada)"
+            t("Rango oficial: ") +
+                "${safeMin / rawScaleDivisor}–${safeMax / rawScaleDivisor}$unit " +
+                "($safeMin–$safeMax " + t("crudo") + ", " +
+                t("escala") + " ×$rawScaleDivisor " + t("confirmada") + ")"
         else ->
-            "Rango en cable: $safeMin–$safeMax crudo " +
+            t("Rango en cable: ") + "$safeMin–$safeMax " + t("crudo") + " " +
                 "(≈${safeMin / rawScaleDivisor}–${safeMax / rawScaleDivisor}$unit " +
-                "provisional, escala sin confirmar)"
+                t("provisional, escala sin confirmar") + ")"
     }
 }
 
@@ -174,7 +180,7 @@ fun defaultHomeBaseParams(): List<HomeBaseParam> = listOf(
         "°", 180, 1440, step = 10, largeJumpThreshold = 180),
     HomeBaseParam("game_angle", "Ángulo del juego (cmd23)",
         "Maximum Steering Angle oficial en grados totales: crudo 450 por " +
-            t("lado = 900° totales, como el ángulo límite."),
+            "lado = 900° totales, como el ángulo límite.",
         "°", 180, 1440, step = 10, largeJumpThreshold = 180),
     HomeBaseParam("ffb", "Fuerza FFB del juego",
         "Cuánta fuerza de las que envía el juego llega a la base. " +
@@ -206,7 +212,7 @@ fun defaultHomeBaseParams(): List<HomeBaseParam> = listOf(
         "", 0, 500, step = 10, largeJumpThreshold = 100),
     HomeBaseParam("spring", "Muelle / centrado",
         "Fuerza que empuja el volante hacia el centro. Solo lectura en " +
-            t("esta versión: oficial 0 y escala sin confirmar (probable ×10)."),
+            "esta versión: oficial 0 y escala sin confirmar (probable ×10).",
         "", 0, 100,
         rangeLabelEs = "Solo lectura (escala del muelle sin confirmar)"),
     HomeBaseParam("max_speed", "Velocidad máxima",
@@ -240,10 +246,89 @@ fun defaultHomeBaseParams(): List<HomeBaseParam> = listOf(
         step = 5, section = HomeBaseSection.Professional, largeJumpThreshold = 50),
     HomeBaseParam("speed_damper", "Amortiguación por velocidad",
         "Añade amortiguación cuando el volante gira deprisa. Solo lectura " +
-            t("en esta versión: oficial 0 y escala sin confirmar."), "", 0, 100,
+            "en esta versión: oficial 0 y escala sin confirmar.", "", 0, 100,
         section = HomeBaseSection.Professional,
         rangeLabelEs = "Solo lectura (escala sin confirmar)"),
 )
+
+/**
+ * Traduce textos dinámicos que llegan ya compuestos en español desde
+ * fuera de estas pantallas (MainActivity, SafeApply, BaseManualPlan,
+ * BleManager, diagnóstico de pedales): patrones con números/ids por
+ * regex y, para el resto, [t] por fragmentos del diccionario. En
+ * español devuelve el texto tal cual. Los nombres de coche no pasan
+ * por aquí.
+ */
+internal fun tDynamic(es: String): String {
+    if (UiLanguage.current == VoiceLanguage.ES || es.isBlank()) return es
+    var out = es
+    // Plurales y patrones cortos que el reemplazo por fragmentos (>= 12
+    // caracteres en UiLanguage.t) no alcanzaría.
+    out = Regex("""^(\d+) perfiles$""").replace(out) { m ->
+        m.groupValues[1] + " " + t("perfiles")
+    }
+    out = Regex("""^(\d+) perfil$""").replace(out) { m ->
+        m.groupValues[1] + " " + t("perfil")
+    }
+    out = Regex("""ángulo leído \((\d+)° totales\)""").replace(out) { m ->
+        t("ángulo leído") + " (" + m.groupValues[1] + "° " + t("totales") + ")"
+    }
+    out = Regex("""FFB restaurado \((\d+) crudo\)""").replace(out) { m ->
+        t("FFB restaurado") + " (" + m.groupValues[1] + " " + t("crudo") + ")"
+    }
+    out = Regex("""\((\d+) cambio\(s\)\)""").replace(out) { m ->
+        val n = m.groupValues[1].toInt()
+        "(" + n + " " + t(if (n == 1) "cambio" else "cambios") + ")"
+    }
+    out = Regex("""tras (\d+) intentos""").replace(out) { m ->
+        t("tras") + " " + m.groupValues[1] + " " + t("intentos")
+    }
+    out = Regex("""payload de (\d+) B sin formato conocido""").replace(out) { m ->
+        t("payload de") + " " + m.groupValues[1] + " B " +
+            t("sin formato conocido")
+    }
+    out = Regex("""; (\d+)° no lo es\.""").replace(out) { m ->
+        "; " + m.groupValues[1] + "° " + t("no lo es") + "."
+    }
+    out = Regex("""cambia (\d+) puntos""").replace(out) { m ->
+        t("cambia") + " " + m.groupValues[1] + " " + t("puntos")
+    }
+    out = Regex(""", más de (\d+)\.""").replace(out) { m ->
+        ", " + t("más de") + " " + m.groupValues[1] + "."
+    }
+    out = Regex("""\(código (-?\d+)\)""").replace(out) { m ->
+        "(" + t("código") + " " + m.groupValues[1] + ")"
+    }
+    out = Regex("""\(estado (\w+)\)""").replace(out) { m ->
+        "(" + t("estado") + " " + m.groupValues[1] + ")"
+    }
+    out = Regex("""\(de (\d+)([%°]?) a (\d+)([%°]?)\)""").replace(out) { m ->
+        "(" + t("de") + " " + m.groupValues[1] + m.groupValues[2] + " " +
+            t("a") + " " + m.groupValues[3] + m.groupValues[4] + ")"
+    }
+    out = Regex("""más de (\d+)°\.""").replace(out) { m ->
+        t("más de") + " " + m.groupValues[1] + "°."
+    }
+    out = Regex("""Responde solo (acelerador|freno|embrague);""").replace(out) { m ->
+        t("Responde solo") + " " + t(m.groupValues[1]) + ";"
+    }
+    out = Regex("""(^| · |: )(Acelerador|Freno|Embrague) """).replace(out) { m ->
+        m.groupValues[1] + t(m.groupValues[2]) + " "
+    }
+    out = Regex("""^Perfil """).replace(out) { t("Perfil") + " " }
+    out = Regex("""(\d+)° totales""").replace(out) { m ->
+        m.groupValues[1] + "° " + t("totales")
+    }
+    // Frases completas que contienen una clave más corta anterior en el
+    // diccionario: el reemplazo por fragmentos las rompería.
+    out = Regex("""Sin conexión Bluetooth con el R3\.""").replace(out) {
+        t("Sin conexión Bluetooth con el R3.")
+    }
+    out = Regex("""fuera del rango seguro""").replace(out) {
+        t("fuera del rango seguro")
+    }
+    return t(out)
+}
 
 private fun connectionLabel(state: HomeBaseConnectionState): String = when (state) {
     HomeBaseConnectionState.Disconnected -> "Sin conectar"
@@ -277,7 +362,7 @@ private fun ConnectionCard(
             Text(session.deviceName, style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold)
             Text(
-                connectionLabel(session.connection),
+                t(connectionLabel(session.connection)),
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
@@ -295,17 +380,18 @@ private fun ConnectionCard(
             }
             Text(
                 if (session.readOnlyMode)
-                    "Modo solo lectura: puedes consultar valores, pero la app no escribirá ajustes."
+                    t("Modo solo lectura: puedes consultar valores, pero la app no escribirá ajustes.")
                 else
-                    "Escritura validada: los cambios reversibles se guardan con copia y opción de deshacer.",
+                    t("Escritura validada: los cambios reversibles se guardan con copia y opción de deshacer."),
                 style = MaterialTheme.typography.bodySmall,
             )
             session.lastReadLabel?.let {
-                Text(t("Última lectura correcta: $it"), style = MaterialTheme.typography.bodySmall)
+                Text(t("Última lectura correcta: ") + tDynamic(it),
+                    style = MaterialTheme.typography.bodySmall)
             } ?: Text(t("Todavía no se ha leído el estado del R3."),
                 style = MaterialTheme.typography.bodySmall)
             session.lastError?.let {
-                Text(t("Último error: $it"), style = MaterialTheme.typography.bodySmall,
+                Text(t("Último error: ") + tDynamic(it), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error)
             }
             FlowRow(
@@ -424,13 +510,13 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = onUndo, enabled = canUndo &&
                         ) {
                             Column(Modifier.weight(1f)) {
                                 Text(t(label), fontWeight = FontWeight.Bold)
-                                Text(quickStatus[label] ?: "Sin leer",
+                                Text(tDynamic(quickStatus[label] ?: "Sin leer"),
                                     style = MaterialTheme.typography.bodySmall)
                             }
                             TextButton(
                                 onClick = { onNavigate(route) },
                                 modifier = Modifier.semantics {
-                                    contentDescription = t("Abrir $label")
+                                    contentDescription = t("Abrir") + " " + t(label)
                                 }.heightIn(min = 48.dp),
                             ) { Text(t("Abrir")) }
                         }
@@ -497,17 +583,19 @@ private fun HomeBaseParam.approxUiValue(): Int? {
 
 /** «71% (710 crudo)», «900° (450 por lado)», «130». */
 private fun formatUiValue(spec: BaseManualSpec, valorUi: Int): String = when (spec.scale) {
-    BaseManualScale.TIMES_10 -> "$valorUi${spec.unit} (${valorUi * 10} crudo)"
-    BaseManualScale.ANGLE_TOTAL_TO_PER_SIDE -> "$valorUi° (${valorUi / 2} por lado)"
+    BaseManualScale.TIMES_10 ->
+        "$valorUi${spec.unit} (${valorUi * 10} " + t("crudo") + ")"
+    BaseManualScale.ANGLE_TOTAL_TO_PER_SIDE ->
+        "$valorUi° (${valorUi / 2} " + t("por lado") + ")"
     else -> "$valorUi${spec.unit}"
 }
 
 /** Valor actual leído, en crudo + interpretado; «Sin leer» si no hay lectura. */
 private fun HomeBaseParam.formatCurrent(): String {
-    val read = readValue ?: return "Sin leer"
+    val read = readValue ?: return t("Sin leer")
     val spec = spec()
     return if (spec?.isAngle == true) {
-        "${read}° totales (${read / 2} por lado)"
+        "${read}° " + t("totales") + " (${read / 2} " + t("por lado") + ")"
     } else {
         formatRawValue(read)
     }
@@ -517,11 +605,11 @@ private fun HomeBaseParam.rangeUiLabel(): String {
     val spec = spec() ?: return rangeLabel()
     if (!spec.writable) return rangeLabel()
     val escala = when (spec.scale) {
-        BaseManualScale.TIMES_10 -> " · escala ×10 confirmada (crudo = valor × 10)"
-        BaseManualScale.ANGLE_TOTAL_TO_PER_SIDE -> " · en cable, total/2 por lado"
-        else -> " · escala ×1 confirmada"
+        BaseManualScale.TIMES_10 -> t(" · escala ×10 confirmada (crudo = valor × 10)")
+        BaseManualScale.ANGLE_TOTAL_TO_PER_SIDE -> t(" · en cable, total/2 por lado")
+        else -> t(" · escala ×1 confirmada")
     }
-    return "Rango seguro: ${spec.uiMin}–${spec.uiMax}${spec.unit}$escala"
+    return t("Rango seguro: ") + "${spec.uiMin}–${spec.uiMax}${spec.unit}$escala"
 }
 
 /**
@@ -680,7 +768,7 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = onOpenPresets) { Text(t("Pre
                 style = MaterialTheme.typography.bodySmall)
             if (!connected) Text(
                 t("Sin conexión: conecta el R3 y vuelve a leer los valores antes de aplicar cambios. ") +
-                    "No se ha aplicado nada.",
+                    t("No se ha aplicado nada."),
                 style = MaterialTheme.typography.bodySmall)
         }
         item {
@@ -795,7 +883,7 @@ modifier = Modifier.heightIn(min = 48.dp),
                             )
                         }
                         Text(
-                            CentradoVolanteDiferido.MOTIVO_ES,
+                            t(CentradoVolanteDiferido.MOTIVO_ES),
                             style = MaterialTheme.typography.bodySmall,
                         )
                         Text(
@@ -805,7 +893,7 @@ modifier = Modifier.heightIn(min = 48.dp),
                         )
                         CentradoVolanteDiferido.pasosPruebaEs.forEachIndexed { i, paso ->
                             Text(
-                                t("${i + 1}. $paso"),
+                                "${i + 1}. " + t(paso),
                                 style = MaterialTheme.typography.bodySmall,
                             )
                         }
@@ -815,7 +903,7 @@ modifier = Modifier.heightIn(min = 48.dp),
             item {
                 Text(
                     t("Calibración, reset, firmware y modo USB se hacen en la app oficial de Moza. ") +
-                        "Esta app no los ejecuta por seguridad.",
+                        t("Esta app no los ejecuta por seguridad."),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -830,12 +918,12 @@ modifier = Modifier.heightIn(min = 48.dp),
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
-                        t("${pending.param.labelEs} pasará de ") +
-                            "${pending.param.formatCurrent()} a " +
+                        t(pending.param.labelEs) + " " + t("pasará de") + " " +
+                            pending.param.formatCurrent() + " " + t("a") + " " +
                             (spec?.let { formatUiValue(it, pending.toUi) }
                                 ?: pending.toUi.toString()) + ".",
                     )
-                    pending.reasons.forEach { Text(t("• $it")) }
+                    pending.reasons.forEach { Text("• " + tDynamic(it)) }
                     Text(
                         t("Antes de escribir se guarda una copia del valor leído y ") +
                             t("podrás deshacerlo. El cambio se verifica leyendo la base."),
@@ -858,10 +946,10 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = { pendingConfirm = null }) {
     pendingSwitchConfirm?.let { pending ->
         AlertDialog(
             onDismissRequest = { pendingSwitchConfirm = null },
-            title = { Text(t("Confirmar: ${pending.labelEs}")) },
+            title = { Text(t("Confirmar: ") + t(pending.labelEs)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    pending.reasons.forEach { Text(t("• $it")) }
+                    pending.reasons.forEach { Text("• " + tDynamic(it)) }
                     Text(
                         t("Antes de escribir se guarda una copia del estado leído y ") +
                             t("podrás deshacerlo. El cambio se verifica leyendo la base."),
@@ -890,9 +978,9 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = { pendingSwitchConfirm = nul
             title = { Text(t("¿Deshacer el último cambio?")) },
             text = {
                 Text(
-                    (undoLabelEs?.let { "$it. " } ?: "") +
+                    (undoLabelEs?.let { tDynamic(it) + ". " } ?: "") +
                         t("Se restaurará la copia previa leída y se verificará ") +
-                        "leyendo la base.",
+                        t("leyendo la base."),
                 )
             },
             confirmButton = {
@@ -915,21 +1003,22 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = { pendingUndo = false }) { T
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        t("Se aplicarán estos ${KnownConfigRestore.entries.size} ") +
-                            "valores a la base, con el volante quieto y sin partida:",
+                        t("Se aplicarán estos ") +
+                            KnownConfigRestore.entries.size + " " +
+                            t("valores a la base, con el volante quieto y sin partida:"),
                     )
-                    KnownConfigRestore.resumenEs.forEach { Text(t("• $it")) }
+                    KnownConfigRestore.resumenEs.forEach { Text("• " + t(it)) }
                     Text(
                         t("Antes de escribir se lee y guarda una copia de tu ") +
-                            "ajuste actual completo: si alguna lectura falla, " +
+                            t("ajuste actual completo: si alguna lectura falla, ") +
                             t("no se escribe nada. Después se verifica leyendo ") +
-                            "cada valor; si algo no coincide, se restaura tu " +
+                            t("cada valor; si algo no coincide, se restaura tu ") +
                             t("ajuste anterior. Y podrás deshacer la ") +
                             t("restauración con «Deshacer último cambio»."),
                     )
                     Text(
                         t("No se toca el muelle, el filtro, los pedales ni ") +
-                            "tus perfiles guardados.",
+                            t("tus perfiles guardados."),
                     )
                 }
             },
@@ -972,13 +1061,13 @@ private fun RestoreKnownConfigCard(
                 fontWeight = FontWeight.Bold,
             )
             Text(
-                KnownConfigRestore.resumenEs.joinToString(" · "),
+                KnownConfigRestore.resumenEs.joinToString(" · ") { t(it) },
                 style = MaterialTheme.typography.bodySmall,
             )
             Text(
                 t("Vuelve a estos valores de una vez, con copia previa de tu ") +
                     t("ajuste actual, verificación por lectura y opción de ") +
-                    "deshacer. No toca muelle, filtro ni pedales.",
+                    t("deshacer. No toca muelle, filtro ni pedales."),
                 style = MaterialTheme.typography.bodySmall,
             )
             FlowRow(
@@ -993,7 +1082,7 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = onRestore, enabled = enabled
             }
             if (!connected) Text(
                 t("Sin conexión: conecta el R3 para poder restaurar. ") +
-                    "No se ha aplicado nada.",
+                    t("No se ha aplicado nada."),
                 style = MaterialTheme.typography.bodySmall,
             )
             if (state.status == BaseApplyStatus.Applying) {
@@ -1003,14 +1092,14 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = onRestore, enabled = enabled
                 ) {
                     CircularProgressIndicator()
                     Text(
-                        state.messageEs
-                            ?: "Restaurando y verificando por lectura…",
+                        state.messageEs?.let { tDynamic(it) }
+                            ?: t("Restaurando y verificando por lectura…"),
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
             } else state.messageEs?.let {
                 Text(
-                    it,
+                    tDynamic(it),
                     style = MaterialTheme.typography.bodySmall,
                     color = if (state.status == BaseApplyStatus.Error) {
                         MaterialTheme.colorScheme.error
@@ -1049,28 +1138,30 @@ private fun SnapshotCard(
                 )
             } else {
                 Text(
-                    (leidos.map { "${it.labelEs}: ${it.formatCurrent()}" } +
+                    (leidos.map { t(it.labelEs) + ": " + it.formatCurrent() } +
                         listOfNotNull(
                             invertFfb?.let {
-                                "Invertir fuerza: ${if (it) "activado" else "desactivado"}"
+                                t("Invertir fuerza: ") +
+                                    t(if (it) "activado" else "desactivado")
                             },
                             handProtection?.let {
-                                "Protección de manos: ${if (it) "activada" else "desactivada"}"
+                                t("Protección de manos: ") +
+                                    t(if (it) "activada" else "desactivada")
                             },
                         )).joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Text(
                     t("Justo antes de escribir se vuelve a leer el parámetro y esa ") +
-                        "copia es la que permite deshacer.",
+                        t("copia es la que permite deshacer."),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
             OutlinedButton(
 modifier = Modifier.heightIn(min = 48.dp),onClick = onUndo, enabled = canUndo) {
                 Text(
-                    undoLabelEs?.let { "Deshacer último cambio ($it)" }
-                        ?: "Deshacer último cambio",
+                    t("Deshacer último cambio") +
+                        (undoLabelEs?.let { " (" + tDynamic(it) + ")" } ?: ""),
                 )
             }
             if (!canUndo) Text(
@@ -1150,8 +1241,10 @@ private fun ParamSliderRow(
                     onClick = {}, enabled = false,
                     label = {
                         Text(
-                            if (spec.scaleConfirmed) "Solo lectura"
-                            else "Solo lectura · escala sin confirmar",
+                            t(
+                                if (spec.scaleConfirmed) "Solo lectura"
+                                else "Solo lectura · escala sin confirmar",
+                            ),
                         )
                     },
                 ) else availabilityLabel(param.availability)?.let { AssistChip(
@@ -1171,14 +1264,14 @@ private fun ParamSliderRow(
                 ) {
                     CircularProgressIndicator()
                     Text(
-                        applyState.messageEs
-                            ?: "Escribiendo y verificando por lectura…",
+                        applyState.messageEs?.let { tDynamic(it) }
+                            ?: t("Escribiendo y verificando por lectura…"),
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
             } else applyState.messageEs?.let {
                 Text(
-                    it,
+                    tDynamic(it),
                     style = MaterialTheme.typography.bodySmall,
                     color = if (applyState.status == BaseApplyStatus.Error) {
                         MaterialTheme.colorScheme.error
@@ -1190,10 +1283,10 @@ private fun ParamSliderRow(
             if (spec == null || !spec.writable) {
                 Text(
                     if (spec?.scaleConfirmed == false) {
-                        "Pendiente de confirmar su escala contra la app oficial; " +
-                            "de momento solo se lee, no se escribe."
+                        t("Pendiente de confirmar su escala contra la app oficial; ") +
+                            t("de momento solo se lee, no se escribe.")
                     } else {
-                        "Solo lectura: este valor no se escribe desde la app."
+                        t("Solo lectura: este valor no se escribe desde la app.")
                     },
                     style = MaterialTheme.typography.bodySmall,
                 )
@@ -1207,7 +1300,7 @@ private fun ParamSliderRow(
                     },
                     enabled = editable,
                     modifier = Modifier.semantics {
-                        contentDescription = t("Bajar ${param.labelEs}")
+                        contentDescription = t("Bajar") + " " + t(param.labelEs)
                     }.heightIn(min = 48.dp),
                 ) { Text(t("−")) }
                 Slider(
@@ -1224,10 +1317,13 @@ private fun ParamSliderRow(
                     steps = ((spec.uiMax - spec.uiMin) / spec.uiStep - 1).coerceAtLeast(0),
                     enabled = editable,
                     modifier = Modifier.weight(1f).padding(horizontal = 8.dp).semantics {
-                        contentDescription = t("${param.labelEs}, actual ") +
-                            param.formatCurrent() +
-                            (proposedUi?.let { ", propuesto ${formatUiValue(spec, it)}" } ?: "") +
-                            ", rango seguro ${spec.uiMin} a ${spec.uiMax}${spec.unit}"
+                        contentDescription = t(param.labelEs) + ", " + t("actual") +
+                            " " + param.formatCurrent() +
+                            (proposedUi?.let {
+                                ", " + t("propuesto") + " " + formatUiValue(spec, it)
+                            } ?: "") +
+                            ", " + t("rango seguro") +
+                            " ${spec.uiMin} " + t("a") + " ${spec.uiMax}${spec.unit}"
                     },
                 )
                 OutlinedButton(
@@ -1237,7 +1333,7 @@ private fun ParamSliderRow(
                     },
                     enabled = editable,
                     modifier = Modifier.semantics {
-                        contentDescription = t("Subir ${param.labelEs}")
+                        contentDescription = t("Subir") + " " + t(param.labelEs)
                     }.heightIn(min = 48.dp),
                 ) { Text(t("+")) }
             }
@@ -1280,13 +1376,14 @@ modifier = Modifier.heightIn(min = 48.dp),
             }
             when {
                 editorErrors.isNotEmpty() && editorText.isNotEmpty() -> Text(
-                    editorErrors.first(),
+                    tDynamic(editorErrors.first()),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                 )
                 modified && proposedUi != null -> Text(
-                    t("Nuevo valor: ${formatUiValue(spec, proposedUi)} ") +
-                        "(actual: ${param.formatCurrent()}). Pulsa «Aplicar» para enviarlo.",
+                    t("Nuevo valor: ") + formatUiValue(spec, proposedUi) + " " +
+                        "(" + t("actual") + ": " + param.formatCurrent() + "). " +
+                        t("Pulsa «Aplicar» para enviarlo."),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -1330,10 +1427,14 @@ private fun SwitchRow(
                     onCheckedChange = onChange,
                     enabled = enabled,
                     modifier = Modifier.semantics {
-                        contentDescription = t("$label, ") +
-                            when (value) {
-                                true -> "activado"; false -> "desactivado"; null -> "sin leer"
-                            }
+                        contentDescription = t(label) + ", " +
+                            t(
+                                when (value) {
+                                    true -> "activado"
+                                    false -> "desactivado"
+                                    null -> "sin leer"
+                                },
+                            )
                     },
                 )
             }
@@ -1342,7 +1443,7 @@ private fun SwitchRow(
             }
             applyState.messageEs?.let {
                 Text(
-                    it,
+                    tDynamic(it),
                     style = MaterialTheme.typography.bodySmall,
                     color = if (applyState.status == BaseApplyStatus.Error) {
                         MaterialTheme.colorScheme.error

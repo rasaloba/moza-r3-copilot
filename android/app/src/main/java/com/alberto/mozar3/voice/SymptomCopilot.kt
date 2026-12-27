@@ -120,7 +120,12 @@ object SymptomCopilot {
      * esos van por sus parsers, no por el copiloto).
      */
     fun analyze(text: String, language: VoiceLanguage = VoiceLanguage.ES): SymptomAdvice? {
-        if (language == VoiceLanguage.EN) return analyze(EnglishVoice.toSpanish(text))?.let { it.copy(diagnosis = EnglishVoice.fromSpanish(it.diagnosis), gameSetupHint = EnglishVoice.fromSpanish(it.gameSetupHint), spokenSummary = EnglishVoice.fromSpanish(it.spokenSummary)) }
+        // Inglés: misma detección/seguridad sobre la forma canónica ES,
+        // pero los textos salen de la tabla EN completa de abajo, no de
+        // traducir palabra a palabra un párrafo español.
+        if (language == VoiceLanguage.EN) {
+            return analyze(EnglishVoice.toSpanish(text))?.let { englishAdvice(it) }
+        }
         val t = normalize(text)
         if (t.isBlank()) return null
         // El feedback no es un síntoma nuevo.
@@ -447,13 +452,241 @@ object SymptomCopilot {
      * Frase corta con los deltas para pantalla/TTS, p. ej.
      * «amortiguación +5, fricción -5». Vacía si no hay deltas.
      */
-    fun describeDeltas(deltas: Map<String, Int>, language: VoiceLanguage = VoiceLanguage.ES): String =
-        if (language == VoiceLanguage.EN) EnglishVoice.fromSpanish(describeDeltas(deltas)) else
-        deltas.entries
+    fun describeDeltas(deltas: Map<String, Int>, language: VoiceLanguage = VoiceLanguage.ES): String {
+        val labels = if (language == VoiceLanguage.EN) DELTA_LABELS_EN else DELTA_LABELS_ES
+        return deltas.entries
             .filter { it.value != 0 }
             .joinToString(", ") { (id, delta) ->
-                "${DELTA_LABELS_ES[id] ?: id} ${if (delta > 0) "+" else ""}$delta"
+                "${labels[id] ?: id} ${if (delta > 0) "+" else ""}$delta"
             }
+    }
+
+    /** Etiquetas en inglés de los ids que el copiloto puede proponer. */
+    val DELTA_LABELS_EN: Map<String, String> = mapOf(
+        "gameFfbPercent" to "FFB force",
+        "damperPercent" to "damping",
+        "frictionPercent" to "friction",
+        "naturalInertia" to "natural inertia",
+        "maxSteeringSpeed" to "maximum steering speed",
+        "eqBand1" to "equalizer band 1",
+        "eqBand2" to "equalizer band 2",
+        "eqBand3" to "equalizer band 3",
+        "eqBand4" to "equalizer band 4",
+        "eqBand5" to "equalizer band 5",
+        "eqBand6" to "equalizer band 6",
+    )
+
+    /** Mismo consejo (síntoma, deltas y confirmación) con textos EN. */
+    fun englishAdvice(advice: SymptomAdvice): SymptomAdvice {
+        val (diagnosis, hint, spoken) = ENGLISH_TEXTS.getValue(advice.symptom)
+        return advice.copy(
+            diagnosis = diagnosis,
+            gameSetupHint = hint,
+            spokenSummary = spoken,
+        )
+    }
+
+    private const val SOLO_TEXTO_EN =
+        "In the game (suggestion only, the app doesn't touch it): "
+
+    /**
+     * Diagnosis / game hint / spoken summary en inglés completo por
+     * síntoma, espejo de los textos ES de [analyze]. Si se toca un
+     * consejo en español, tocar también su entrada aquí.
+     */
+    private val ENGLISH_TEXTS: Map<Symptom, Triple<String, String, String>> = mapOf(
+        Symptom.CLIPPING to Triple(
+            "Likely saturation (clipping): the force hits the R3's ceiling " +
+                "and everything feels equally heavy, so you lose detail just " +
+                "when you need it most. Lowering the force a little brings " +
+                "information back, even though it sounds backwards.",
+            SOLO_TEXTO_EN + "lower the game gain by 5-10 points " +
+                "(in ACC, the car gain; in AC, the general gain or the car gain) " +
+                "and try one lap before touching anything else.",
+            "That sounds like saturation: force at the ceiling and no detail. " +
+                "I suggest lowering the base force by 10 points and equalizer " +
+                "band 1 by 5. Shall I apply it?",
+        ),
+        Symptom.LATIGAZOS to Triple(
+            "Likely kicks: the base returns force faster than you can hold " +
+                "it and the wheel fights you. More damping and a lower " +
+                "steering-speed limit calm it down without taking away the " +
+                "important information.",
+            SOLO_TEXTO_EN + "lower the road and kerb effects a few points " +
+                "and, if it persists, the gain by 5 points.",
+            "Kicks: the wheel is fighting you. I'll raise damping by 10 " +
+                "and lower the maximum steering speed by 10 to calm it. " +
+                "Shall I apply it?",
+        ),
+        Symptom.BACHES_REBOTES to Triple(
+            "Bumps and kerbs reach your hands too raw and throw you off. " +
+                "A little more damping and less high equalizer band softens " +
+                "the hit without hiding grip.",
+            SOLO_TEXTO_EN + "lower road/kerb a few points; in the setup, " +
+                "softer dampers in fast compression if the car really bounces " +
+                "and it isn't only in the wheel.",
+            "Bumps too raw. I'll raise damping by 5 and lower equalizer " +
+                "band 6 by 10. Shall I apply it?",
+        ),
+        Symptom.TRACCION_SALIDA to Triple(
+            "Likely lack of traction on exit: when you get on the throttle " +
+                "the rear won't grip and the car steps sideways. The base " +
+                "can't create grip; it can only help you feel the wheelspin " +
+                "earlier so you can feed the throttle in.",
+            SOLO_TEXTO_EN + "more progressive throttle and, in the setup, " +
+                "a differential with less locking under acceleration (power), " +
+                "one point more traction control, or a little more rear wing " +
+                "if there is one.",
+            "It wheelspins under throttle: lack of traction on exit. On the " +
+                "base I'll raise damping by 5 and equalizer band 4 by 5 so " +
+                "you feel it earlier. Say “apply it” and I'll do it.",
+        ),
+        Symptom.GIRO_EXCESIVO to Triple(
+            "Likely steering that's too nervous: the car turns more than " +
+                "you ask and every correction overshoots. A little more " +
+                "damping and a lower steering-speed limit settle it without " +
+                "taking away lock when you need it.",
+            SOLO_TEXTO_EN + "check the game steering angle matches the " +
+                "profile's; if the car is still nervous, one point stiffer " +
+                "front anti-roll bar in the setup.",
+            "It turns too much, nervous steering. Damping plus 5 and " +
+                "maximum steering speed minus 5. Shall I apply it?",
+        ),
+        Symptom.SOBREVIRAJE_ENTRADA to Triple(
+            "Likely oversteer on entry: the rear lets go as you turn in or " +
+                "release the brake. The balance is fixed in the game; on the " +
+                "base, a little more damping and less friction let you " +
+                "counter-steer quickly without the wheel running away.",
+            SOLO_TEXTO_EN + "brake more in a straight line and release the " +
+                "brake more gently; in the setup, brake bias one point " +
+                "forwards or a softer rear anti-roll bar.",
+            "Oversteer on entry: the rear lets go as you turn in. Damping " +
+                "plus 5 and friction minus 5 so you can catch it quickly. " +
+                "Say “apply it” and I'll do it.",
+        ),
+        Symptom.SOBREVIRAJE_MEDIO to Triple(
+            "Likely oversteer mid-corner, already loaded: the rear can't " +
+                "hold the load. That's car balance, not the base; the base " +
+                "adjustment only gives you a calmer wheel to hold it with.",
+            SOLO_TEXTO_EN + "in the setup, a softer rear anti-roll bar or " +
+                "a stiffer front one, and check rear pressures; one point " +
+                "more rear wing if it's a fast corner.",
+            "Oversteer mid-corner, loaded up. Damping plus 5 and equalizer " +
+                "band 3 plus 5. Say “apply it” and I'll do it.",
+        ),
+        Symptom.SOBREVIRAJE_SALIDA to Triple(
+            "Likely oversteer on exit: at the end of the corner, as you get " +
+                "back on the throttle, the rear steps out. The base can't " +
+                "create traction; more damping and less friction help you " +
+                "catch it without overdoing the counter-steer.",
+            SOLO_TEXTO_EN + "open the throttle later and more progressively; " +
+                "in the setup, a differential with less locking under " +
+                "acceleration (power) or one point more traction control.",
+            "Oversteer on exit: it steps out at the end of the corner. " +
+                "Damping plus 5 and friction minus 5. Say “apply it” and " +
+                "I'll do it.",
+        ),
+        Symptom.SOBREVIRAJE to Triple(
+            "Likely oversteer, but with no clear phase: entry isn't the " +
+                "same as exit and the in-game fix changes. For now, a touch " +
+                "of damping to calm the wheel; tell me whether it steps out " +
+                "on entry, mid-corner or on exit and I'll refine it.",
+            SOLO_TEXTO_EN + "tell me the phase before touching the setup: " +
+                "entry is usually braking/bias, mid-corner bars/pressures " +
+                "and exit differential/traction.",
+            "The rear steps out, but is it on entry, mid-corner or on " +
+                "exit? For now I'll raise damping by 5. Say “apply it” and " +
+                "I'll do it.",
+        ),
+        Symptom.SUBVIRAJE_ENTRADA to Triple(
+            "Likely understeer on entry: as you brake and turn, the front " +
+                "won't bite and the car goes straight on. It's usually " +
+                "braking too hard or bias too far forwards. On the base, " +
+                "less friction and damping leave the wheel freer to point " +
+                "the car and feel when the front grips.",
+            SOLO_TEXTO_EN + "brake earlier and release the brake as you " +
+                "turn in (gentle trail braking); in the setup, brake bias " +
+                "one point rearwards or a softer front anti-roll bar.",
+            "Understeer on entry: it won't turn under braking. Friction " +
+                "minus 5 and damping minus 5. Say “apply it” and I'll do it.",
+        ),
+        Symptom.SUBVIRAJE_MEDIO to Triple(
+            "Likely understeer mid-corner: already loaded, the front pushes " +
+                "wide. That's car balance; on the base I'll take friction " +
+                "out and raise detail a little so you feel the front axle's " +
+                "limit before going past it.",
+            SOLO_TEXTO_EN + "in the setup, a softer front anti-roll bar or " +
+                "a stiffer rear one, check front pressures and, in fast " +
+                "corners, one point more front wing.",
+            "Understeer mid-corner: it pushes wide at the front. Friction " +
+                "minus 5 and equalizer band 2 plus 5. Say “apply it” and " +
+                "I'll do it.",
+        ),
+        Symptom.SUBVIRAJE_SALIDA to Triple(
+            "Likely understeer on exit: as you get on the throttle the " +
+                "front opens up and won't close the corner. It's usually " +
+                "the differential locking too much under acceleration. The " +
+                "base can only make the wheel lighter to follow the exit.",
+            SOLO_TEXTO_EN + "in the setup, a differential with less locking " +
+                "under acceleration (power); wait until the wheel is " +
+                "straighter before using full throttle.",
+            "Understeer on exit: under throttle the front opens up. " +
+                "Friction minus 5 and damping minus 5. Say “apply it” and " +
+                "I'll do it.",
+        ),
+        Symptom.SUBVIRAJE to Triple(
+            "Likely understeer, but with no clear phase: the in-game fix " +
+                "changes depending on entry, mid-corner or exit. For now " +
+                "I'll take a little friction out; tell me when it pushes " +
+                "wide and I'll refine it.",
+            SOLO_TEXTO_EN + "tell me the phase before touching the setup: " +
+                "entry is usually braking/bias, mid-corner bars/pressures " +
+                "and exit the differential.",
+            "It pushes wide at the front, but is it on entry, mid-corner " +
+                "or on exit? For now, friction minus 5. Say “apply it” and " +
+                "I'll do it.",
+        ),
+        Symptom.VOLANTE_VAGO to Triple(
+            "Vague wheel, especially in the centre: there's no weight or " +
+                "information around the middle. A little more friction and " +
+                "natural inertia give it body without raising brute force.",
+            SOLO_TEXTO_EN + "check the game steering angle matches the " +
+                "profile's (900 in ACC) and the minimum force: one point " +
+                "more minimum force if the centre is dead.",
+            "Vague wheel in the centre. Friction plus 5 and natural " +
+                "inertia plus 20 to give it body. Shall I apply it?",
+        ),
+        Symptom.SIN_DETALLE to Triple(
+            "Missing detail: the wheel feels flat and doesn't tell you " +
+                "about grip or the surface. Raising a mid-high equalizer " +
+                "band and taking friction out uncovers the information " +
+                "without raising total force (which could saturate).",
+            SOLO_TEXTO_EN + "raise road/slip effects a little if they're " +
+                "at zero and check the gain isn't so low it crushes the " +
+                "fine detail.",
+            "No detail: flat wheel. Equalizer band 4 plus 10 and friction " +
+                "minus 5. Shall I apply it?",
+        ),
+        Symptom.VOLANTE_PESADO to Triple(
+            "Wheel too heavy: you're fighting the force instead of " +
+                "listening to it, and that tires you out and hides detail. " +
+                "I'll lower the base force and a little friction; if it " +
+                "still saturates, the next step is the game gain.",
+            SOLO_TEXTO_EN + "if it's still heavy, lower the game gain by " +
+                "5 points instead of lowering the base further.",
+            "Heavy wheel. Base force minus 5 and friction minus 5. " +
+                "Shall I apply it?",
+        ),
+        Symptom.VOLANTE_LIGERO to Triple(
+            "Wheel too light: there's no weight to rest your hands on or " +
+                "read the front axle with. I'll raise the force and friction " +
+                "a little; a short step so we don't overshoot into saturation.",
+            SOLO_TEXTO_EN + "if it's still light, raise the game gain by " +
+                "5 points; watch that saturation doesn't appear in fast corners.",
+            "Light wheel. Base force plus 5 and friction plus 5. " +
+                "Shall I apply it?",
+        ),
+    )
 
     /** Etiquetas en español de los ids que el copiloto puede proponer. */
     val DELTA_LABELS_ES: Map<String, String> = mapOf(

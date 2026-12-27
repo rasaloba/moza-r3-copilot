@@ -26,6 +26,20 @@ enum class CallPhase {
             REINTENTANDO -> "Reintentando…"
             ERROR_GRAVE -> "Llamada terminada por un error"
         }
+
+    /** English twin of [etiquetaEs] for English mode (v1.2). */
+    val etiquetaEn: String
+        get() = when (this) {
+            COLGADA -> "No call"
+            ESCUCHANDO -> "Listening…"
+            PENSANDO -> "Thinking…"
+            HABLANDO -> "Speaking…"
+            REINTENTANDO -> "Retrying…"
+            ERROR_GRAVE -> "Call ended due to an error"
+        }
+
+    fun etiqueta(language: VoiceLanguage): String =
+        if (language == VoiceLanguage.EN) etiquetaEn else etiquetaEs
 }
 
 sealed interface CallEvent {

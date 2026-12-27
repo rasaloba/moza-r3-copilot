@@ -74,6 +74,12 @@ class SpeechController(
         /** En llamada: solo estos cuelgan; el resto reintenta. */
         val esGrave: Boolean
             get() = esPermiso || !reintentable
+
+        /** English version for English mode (v1.2); ES stays the source. */
+        val mensajeEn: String get() = EnglishVoice.fromSpanish(mensajeEs)
+
+        fun mensaje(language: VoiceLanguage): String =
+            if (language == VoiceLanguage.EN) mensajeEn else mensajeEs
     }
 
     /**
@@ -167,6 +173,24 @@ class SpeechController(
             "Texto final: " + (textoFinal ?: "—"),
             "Último error: " + (ultimoErrorEs?.let { "$it (código $ultimoErrorCodigo)" } ?: "ninguno"),
         )
+
+        /** English twin of [resumenEs] for English mode (v1.2). */
+        fun resumenEn(): List<String> = listOf(
+            "Microphone permission: " + if (permisoConcedido) "granted" else "not granted",
+            "System recogniser: " + if (reconocedorDisponible) "available" else "not available",
+            "Engine: " + EnglishVoice.fromSpanish(motor),
+            "Ready to speak: " + if (listoParaHablar) "yes" else "not yet",
+            "Voice detected: " + if (vozDetectada) "yes" else "no",
+            "Microphone level: ${(nivelMicrofono * 100).toInt()}%",
+            "Partial text: " + (textoParcial ?: "—"),
+            "Final text: " + (textoFinal ?: "—"),
+            "Last error: " + (ultimoErrorEs?.let {
+                "${EnglishVoice.fromSpanish(it)} (code $ultimoErrorCodigo)"
+            } ?: "none"),
+        )
+
+        fun resumen(language: VoiceLanguage): List<String> =
+            if (language == VoiceLanguage.EN) resumenEn() else resumenEs()
     }
 
     interface Listener {

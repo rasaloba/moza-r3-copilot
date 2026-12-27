@@ -448,7 +448,9 @@ fun MozaR3App(
     var connectingToFound by remember { mutableStateOf(false) }
     val logLines = remember { mutableStateListOf<String>() }
     fun addLog(line: String) {
-        logLines += line
+        // El registro se guarda ya en el idioma actual: se muestra y se
+        // exporta tal cual, sin re-traducir (hex/valores intactos).
+        logLines += t(line)
         while (logLines.size > 200) logLines.removeAt(0)
     }
 
@@ -571,7 +573,7 @@ fun MozaR3App(
 
     // --- Voz ---
     var modeloVoz by remember {
-        mutableStateOf(VoiceUiModel(message = CopilotPhrases.greeting(0, idioma)))
+        mutableStateOf(VoiceUiModel(message = CopilotPhrases.greeting(0)))
     }
     var pendingCarOptions by remember { mutableStateOf<List<CarVoiceEntry>>(emptyList()) }
     var pendingParamOptions by remember { mutableStateOf<List<VoiceOption>>(emptyList()) }
@@ -617,7 +619,7 @@ fun MozaR3App(
                 override fun onDeviceFound(found: BleManager.FoundDevice) {
                     scope.launch(Dispatchers.Main) {
                         deviceName = found.name
-                        addLog("Encontrado ${found.name} (RSSI ${found.rssi}).")
+                        addLog(t("Encontrado ") + found.name + " (RSSI " + found.rssi + ").")
                     }
                     // Conectar al primer R3 encontrado; solo lectura.
                     if (!connectingToFound) {
@@ -715,18 +717,46 @@ fun MozaR3App(
         )
     }
 
-    fun mensajeResultado(result: ApplyResult): String = when (result) {
-        is ApplyResult.Applied ->
-            "Aplicado y verificado por lectura (${result.changes.size} cambio(s))."
-        is ApplyResult.AlreadyApplied -> "Ya estaba así; no se ha escrito nada."
-        is ApplyResult.Rejected -> "No aplicado: " + result.reasons.joinToString(" ")
-        is ApplyResult.NotConfirmed -> "Cancelado en la confirmación; no se ha cambiado nada."
-        is ApplyResult.RolledBack ->
-            "Falló la verificación y se restauró tu ajuste anterior: ${result.failure}"
-        is ApplyResult.PartialUnknown ->
-            "Desconexión a mitad: no se sabe qué quedó aplicado. Reconecta y lee valores."
-        is ApplyResult.NeedsOfficialApp ->
-            "El rollback no se pudo verificar: revisa el estado en la app oficial antes de seguir."
+    fun mensajeResultado(result: ApplyResult): String {
+        val en = idioma == VoiceLanguage.EN
+        return when (result) {
+            is ApplyResult.Applied -> if (en) {
+                "Applied and verified by read-back (${result.changes.size} change(s))."
+            } else {
+                "Aplicado y verificado por lectura (${result.changes.size} cambio(s))."
+            }
+            is ApplyResult.AlreadyApplied -> if (en) {
+                "It was already like that; nothing was written."
+            } else {
+                "Ya estaba así; no se ha escrito nada."
+            }
+            is ApplyResult.Rejected ->
+                (if (en) "Not applied: " else "No aplicado: ") +
+                    result.reasons.joinToString(" ") { loc(it) }
+            is ApplyResult.NotConfirmed -> if (en) {
+                "Cancelled at confirmation; nothing was changed."
+            } else {
+                "Cancelado en la confirmación; no se ha cambiado nada."
+            }
+            is ApplyResult.RolledBack -> if (en) {
+                "Verification failed and your previous setting was restored: " +
+                    loc(result.failure)
+            } else {
+                "Falló la verificación y se restauró tu ajuste anterior: ${result.failure}"
+            }
+            is ApplyResult.PartialUnknown -> if (en) {
+                "Disconnected halfway: it is unknown what was applied. " +
+                    "Reconnect and read the values."
+            } else {
+                "Desconexión a mitad: no se sabe qué quedó aplicado. Reconecta y lee valores."
+            }
+            is ApplyResult.NeedsOfficialApp -> if (en) {
+                "The rollback could not be verified: check the state in the " +
+                    "official app before continuing."
+            } else {
+                "El rollback no se pudo verificar: revisa el estado en la app oficial antes de seguir."
+            }
+        }
     }
 
     /** Relee la base en crudo (pantalla) y persiste la última lectura. */
@@ -741,21 +771,21 @@ fun MozaR3App(
                     // Ángulo en pantalla = grados totales; resto, crudo.
                     nuevos[uiId] = if (uiId == "angle" || uiId == "game_angle") raw * 2 else raw
                     leidos++
-                    addLog("RX «$uiId» = $raw crudo")
+                    addLog("RX «$uiId» = $raw " + t("crudo"))
                 }
             }
             transport.readRaw("ffbReversed")?.let {
                 invertFfb = it != 0
-                addLog("RX «invertir FFB» = $it crudo")
+                addLog("RX «" + t("invertir FFB") + "» = $it " + t("crudo"))
             }
             transport.readRaw("safeDriving")?.let {
                 handProtection = it != 0
-                addLog("RX «protección de manos» = $it crudo")
+                addLog("RX «" + t("protección de manos") + "» = $it " + t("crudo"))
             }
             readValues = nuevos
             if (leidos > 0) {
                 lastReadLabel = "$leidos valores de base leídos"
-                addLog("Valores de base leídos: $leidos de ${PARAM_TRANSPORT_IDS.size}.")
+                addLog(t("Valores de base leídos: ") + leidos + t(" de ") + PARAM_TRANSPORT_IDS.size + ".")
                 persistLastRead()
             } else {
                 lastError = "El R3 no ha respondido a las lecturas. " +
@@ -839,7 +869,7 @@ fun MozaR3App(
             }
             canUndoApply = safeApply.lastSnapshotBefore != null
             if (!canUndoApply) undoLabel = null
-            addLog("Deshacer: ${mensajeResultado(result)}")
+            addLog(t("Deshacer: ") + mensajeResultado(result))
             leerValoresBase()
             onDone(result)
         }
@@ -870,7 +900,7 @@ fun MozaR3App(
         return runCatching {
             carMemoryStore.adjustments(carId).effectiveDeltas()
         }.getOrElse {
-            addLog("Memoria de $carId no legible: ${it.message}")
+            addLog(t("Memoria de ") + carId + t(" no legible: ") + it.message)
             emptyMap()
         }
     }
@@ -920,12 +950,17 @@ fun MozaR3App(
     fun memoriaUiDe(carId: String): CarMemoryUi? = runCatching {
         val memoria = carMemoryStore.memory(carId) ?: return null
         val formato = java.text.SimpleDateFormat(
-            "d MMM, HH:mm", java.util.Locale("es", "ES"),
+            "d MMM, HH:mm",
+            if (idioma == VoiceLanguage.EN) {
+                java.util.Locale.US
+            } else {
+                java.util.Locale("es", "ES")
+            },
         )
         val historial = memoria.history.reversed()
         CarMemoryUi(
             summary = SymptomCopilot.describeDeltas(
-                memoria.adjustments.effectiveDeltas(),
+                memoria.adjustments.effectiveDeltas(), idioma,
             ),
             entries = historial.map { entrada ->
                 CarMemoryEntryUi(
@@ -948,7 +983,7 @@ fun MozaR3App(
                 ?.let { it.feedback == null } == true,
         )
     }.getOrElse {
-        addLog("Memoria de $carId no legible: ${it.message}")
+        addLog(t("Memoria de ") + carId + t(" no legible: ") + it.message)
         null
     }
 
@@ -1045,7 +1080,7 @@ fun MozaR3App(
             },
             excluidosInformativos = listOfNotNull(
                 profile.informative.gameForceFeedbackFilter?.let {
-                    "filtro FFB $it (solo lectura, no se escribe)"
+                    loc("filtro FFB ") + it + " (solo lectura, no se escribe)"
                 },
                 profile.informative.roadSensitivity0To10?.let {
                     "sensibilidad de carretera $it (sin comando confirmado)"
@@ -1132,7 +1167,7 @@ fun MozaR3App(
                 val saludo = "Hola, Alberto. Soy tu copiloto. Te escucho: " +
                     "dime qué coche ponemos o qué notas en pista. " +
                     "Di «cuelga» cuando quieras terminar."
-                registrarTurno(false, saludo)
+                registrarTurno(false, loc(saludo))
                 hablar(saludo)
                 vigilarLlamada(12_000)
             }
@@ -1145,7 +1180,7 @@ fun MozaR3App(
                 speechControllerRef?.cancelListening()
                 speechControllerRef?.modoLlamada = false
                 val despedida = "Vale, cuelgo. Buena tanda, Alberto."
-                registrarTurno(false, despedida)
+                registrarTurno(false, loc(despedida))
                 speechControllerRef?.speak(despedida, forzar = true)
                 modeloVoz = voiceModelBase().copy(
                     state = VoiceUiState.Done,
@@ -1193,12 +1228,11 @@ fun MozaR3App(
         estado: VoiceUiState = VoiceUiState.Done,
         hablado: String = mensaje,
     ) {
-        val mensajeLoc = loc(mensaje)
-        val habladoLoc = if (hablado == mensaje) mensajeLoc else loc(hablado)
+        val habladoLoc = loc(hablado)
         modeloVoz = voiceModelBase().copy(
             state = estado,
             transcript = texto,
-            message = mensajeLoc,
+            message = mensaje,
         )
         if (callState.enLlamada) {
             if (habladoLoc.isNotBlank()) {
@@ -1254,7 +1288,7 @@ fun MozaR3App(
                     mostrarVoz(
                         texto,
                         "No he podido leer tu ajuste actual de " +
-                            "${SymptomCopilot.DELTA_LABELS_ES[id] ?: id}; " +
+                            "${(if (idioma == VoiceLanguage.EN) SymptomCopilot.DELTA_LABELS_EN else SymptomCopilot.DELTA_LABELS_ES)[id] ?: id}; " +
                             "no he cambiado nada.",
                     )
                     return@launch
@@ -1787,7 +1821,7 @@ fun MozaR3App(
                         "$id: ${valor?.toString() ?: "sin respuesta"}"
                     }
                     val resumen = leidos.map { (id, valor) ->
-                        (SymptomCopilot.DELTA_LABELS_ES[id] ?: id) +
+                        ((if (idioma == VoiceLanguage.EN) SymptomCopilot.DELTA_LABELS_EN else SymptomCopilot.DELTA_LABELS_ES)[id] ?: id) +
                             " " + (valor?.toString() ?: "sin respuesta")
                     }
                     mostrarVoz(
@@ -2193,13 +2227,13 @@ fun MozaR3App(
             if (pendiente != null) {
                 pendienteSinBle = null
                 mostrarVoz(
-                    "al reconectar el volante",
+                    loc("al reconectar el volante"),
                     "Ya hay conexión con tu volante. Tenías pendiente: " +
                         pendiente.mensaje,
                     hablado = "Ya hay conexión con tu volante. " +
                         "Retomo lo que me pediste.",
                 )
-                manejarIntencionVoz(pendiente, "al reconectar el volante")
+                manejarIntencionVoz(pendiente, loc("al reconectar el volante"))
             }
         }
     }
@@ -2237,9 +2271,10 @@ fun MozaR3App(
                     userPresets = biblioteca
                     hardnessOffsets = offsets
                     addLog(
-                        "Datos cargados: ${loaded.profiles.size} coches " +
-                            "(${loaded.acCount} AC + ${loaded.accCount} ACC), " +
-                            "${oficiales.size} presets oficiales R3.",
+                        t("Datos cargados: ") + loaded.profiles.size +
+                            t(" coches (") + loaded.acCount + " AC + " +
+                            loaded.accCount + " ACC), " + oficiales.size +
+                            t(" presets oficiales R3."),
                     )
                 }
             } catch (e: Exception) {
@@ -2310,7 +2345,7 @@ fun MozaR3App(
                     "confirmado contra los 900° oficiales)."
                 lastReadLabel = "ángulo leído ($valor° totales)"
                 readValues = readValues + ("angle" to valor)
-                addLog("RX ángulo = $valor° totales (crudo ${valor / 2} por lado)")
+                addLog(t("RX ángulo = ") + valor + t("° totales (crudo ") + (valor / 2) + t(" por lado)"))
                 persistLastRead()
             } else {
                 lastError = "El R3 no ha respondido a la lectura de ángulo. " +
@@ -2398,19 +2433,22 @@ fun MozaR3App(
     }
 
     // --- Presets para la UI ---
-    val presetsUi: List<PresetUi> = remember(officialPresets, userPresets) {
+    val presetsUi: List<PresetUi> = remember(officialPresets, userPresets, idioma) {
         officialPresets.map { preset ->
             PresetUi(
                 id = "oficial:${preset.id}",
                 name = preset.name,
                 component = PresetComponentUi.Base,
                 isOfficial = true,
-                summary = "Modo ${preset.presetMode} · ángulo del preset " +
-                    "${preset.settings.maximumSteeringAngle}° por lado · " +
+                summary = loc("Modo ") + preset.presetMode +
+                    loc(" · ángulo del preset ") +
+                    preset.settings.maximumSteeringAngle +
+                    loc("° por lado · ") +
                     "FFB ${preset.settings.gameForceFeedbackStrength} % · " +
-                    "par ${preset.settings.maximumTorque} %. " +
-                    "Filtro ${preset.gameForceFeedbackFilter.value}: informativo, " +
-                    "no se aplica (comando sin confirmar).",
+                    loc("par ") + preset.settings.maximumTorque + " %. " +
+                    loc("Filtro ") + preset.gameForceFeedbackFilter.value +
+                    loc(": informativo, ") +
+                    loc("no se aplica (comando sin confirmar)."),
             )
         } + userPresets.map { item ->
             PresetUi(
@@ -2442,9 +2480,14 @@ fun MozaR3App(
         val item = PresetItem(
             id = "usuario-$ahora",
             kind = PresetKind.PRESET,
-            name = "Mi ajuste ${java.text.SimpleDateFormat(
-                "dd/MM HH:mm", java.util.Locale("es", "ES"),
-            ).format(java.util.Date(ahora))}",
+            name = t("Mi ajuste ") + java.text.SimpleDateFormat(
+                if (idioma == VoiceLanguage.EN) "MM/dd HH:mm" else "dd/MM HH:mm",
+                if (idioma == VoiceLanguage.EN) {
+                    java.util.Locale.US
+                } else {
+                    java.util.Locale("es", "ES")
+                },
+            ).format(java.util.Date(ahora)),
             component = PresetComponent.BASE,
             source = PresetSource.USER,
             base = PresetBaseSettings(
@@ -2496,7 +2539,36 @@ fun MozaR3App(
     // y pasa además por el saneador general como segunda capa. El
     // buffer ya nace sin nombre/MAC/serie y con UUID corto; el
     // saneador no toca las líneas RX (hora, FFE1 y hex con espacios).
-    fun textoLogRxSaneado(): String = sanitizeDiagnosticLog(rxLog.exportText())
+    /** Resumen del buffer RX ya localizado (conteos y pausa). */
+    fun resumenLogRx(): String = buildString {
+        append("${rxLog.size}/${rxLog.capacity} ")
+        append(t("líneas"))
+        if (rxLog.paused) append(" · " + t("en pausa"))
+        if (rxLog.evictedCount > 0) {
+            append(" · ${rxLog.evictedCount} " + t("antiguas descartadas"))
+        }
+        if (rxLog.omittedWhilePausedCount > 0) {
+            append(
+                " · ${rxLog.omittedWhilePausedCount} " +
+                    t("omitidas en pausa"),
+            )
+        }
+    }
+
+    fun textoLogRxSaneado(): String = sanitizeDiagnosticLog(
+        buildString {
+            appendLine(
+                "# " + t("Log RX BLE Moza R3 (hora · característica · hex crudo)"),
+            )
+            appendLine("# " + resumenLogRx())
+            val lineas = rxLog.lines()
+            if (lineas.isEmpty()) {
+                appendLine(t("(sin notificaciones RX registradas)"))
+            } else {
+                lineas.forEach { appendLine(it) }
+            }
+        }.trimEnd(),
+    )
 
     fun copiarLogRx() {
         val clipboard = context.getSystemService(
@@ -2511,11 +2583,11 @@ fun MozaR3App(
     fun compartirLogRx() {
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
-            putExtra(Intent.EXTRA_SUBJECT, "Log RX BLE Moza R3")
+            putExtra(Intent.EXTRA_SUBJECT, t("Log RX BLE Moza R3"))
             putExtra(Intent.EXTRA_TEXT, textoLogRxSaneado())
         }
         try {
-            context.startActivity(Intent.createChooser(intent, "Exportar log RX"))
+            context.startActivity(Intent.createChooser(intent, t("Exportar log RX")))
         } catch (e: Exception) {
             addLog("No se pudo exportar el log RX: ${e.message}")
         }
@@ -2525,11 +2597,11 @@ fun MozaR3App(
         val texto = sanitizeDiagnosticLog(logLines.joinToString("\n"))
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
-            putExtra(Intent.EXTRA_SUBJECT, "Registro Moza R3 (saneado)")
+            putExtra(Intent.EXTRA_SUBJECT, t("Registro Moza R3 (saneado)"))
             putExtra(Intent.EXTRA_TEXT, texto)
         }
         try {
-            context.startActivity(Intent.createChooser(intent, "Exportar registro saneado"))
+            context.startActivity(Intent.createChooser(intent, t("Exportar registro saneado")))
         } catch (e: Exception) {
             addLog("No se pudo exportar el registro: ${e.message}")
         }
@@ -2655,14 +2727,14 @@ fun MozaR3App(
                 applyGate.confirmationDeferred?.complete(false)
                 applyGate.confirmationDeferred = null
             },
-            title = { Text(request.title) },
+            title = { Text(t(request.title)) },
             text = {
                 Text(
-                    (request.reasons + request.changes.map {
+                    t((request.reasons + request.changes.map {
                         "${it.parameterId}: ${it.fromValue} → ${it.toValue}"
                     } + "Se guarda copia previa, se verifica leyendo y se " +
                         "restaura si algo no coincide. Volante quieto y sin partida.")
-                        .joinToString("\n"),
+                        .joinToString("\n")),
                 )
             },
             confirmButton = {
@@ -2758,7 +2830,7 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = {
                                     "${readValues.size} valores · última lectura"
                                 else -> "Sin leer"
                             },
-                            "Coches" to (assets?.let { "${it.profiles.size} perfiles" }
+                            "Coches" to (assets?.let { "${it.profiles.size}" + loc(" perfiles") }
                                 ?: "Cargando…"),
                             "Presets" to "${presetsUi.size} en biblioteca",
                         ),
@@ -2772,7 +2844,7 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = {
                                 VoiceApplyPlan.planMasDuroBlando(
                                     com.alberto.mozar3.voice.VoiceHardnessDirection.MAS_BLANDO,
                                     contexto = contextoVoz(),
-                                ), "más blando",
+                                ), loc("más blando"),
                             )
                             navegarA(Pantalla.VOZ.ruta)
                         },
@@ -2781,7 +2853,7 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = {
                                 VoiceApplyPlan.planMasDuroBlando(
                                     com.alberto.mozar3.voice.VoiceHardnessDirection.MAS_DURO,
                                     contexto = contextoVoz(),
-                                ), "más duro",
+                                ), loc("más duro"),
                             )
                             navegarA(Pantalla.VOZ.ruta)
                         },
@@ -2944,7 +3016,8 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = {
                                 texto = dataError ?: if (assets == null) {
                                     "Cargando los perfiles de coches…"
                                 } else {
-                                    "${assets?.profiles?.size ?: 0} perfiles · " +
+                                    "${assets?.profiles?.size ?: 0}" +
+                                        loc(" perfiles · ") +
                                         "Al aplicar se guarda copia y se " +
                                         "verifica leyendo."
                                 },
@@ -3024,7 +3097,7 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = {
                                                     "Incluye tus ajustes guardados " +
                                                     "para este coche: " +
                                                     SymptomCopilot
-                                                        .describeDeltas(memoria) +
+                                                        .describeDeltas(memoria, idioma) +
                                                     ".",
                                             )
                                         }
@@ -3225,7 +3298,8 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = {
                                             avisoPresets = "Tu R3 ya coincide con " +
                                                 "«${preset.name}»."
                                         } else {
-                                            avisoPresets = "Cambios «${preset.name}»: " +
+                                            avisoPresets = loc("Cambios «") +
+                                                preset.name + "»: " +
                                                 plan.cambios.joinToString("; ") {
                                                     it.descripcionEs()
                                                 } + ". Excluidos: " +
@@ -3302,7 +3376,7 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = {
                                             presetStore.upsert(
                                                 original.copy(
                                                     id = "usuario-${System.currentTimeMillis()}",
-                                                    name = original.name + " (copia)",
+                                                    name = original.name + t(" (copia)"),
                                                 ),
                                                 PresetCollisionStrategy.COPY,
                                             )
@@ -3360,7 +3434,7 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = {
                             val sintomaPendiente = pendingSymptom
                             pendingSymptom = null
                             if (sintomaPendiente != null) {
-                                aplicarConsejoSintoma(sintomaPendiente, "sí")
+                                aplicarConsejoSintoma(sintomaPendiente, loc("sí"))
                             } else if (pendiente == null) {
                                 mostrarVoz("", "No había nada pendiente de confirmar.")
                             } else {
@@ -3369,7 +3443,7 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = {
                                         pendiente,
                                         VoiceConfirmationAnswer.SI,
                                         contextoVoz(),
-                                    ), "sí",
+                                    ), loc("sí"),
                                 )
                             }
                         },
@@ -3427,7 +3501,7 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = {
                                     manejarIntencionVoz(
                                         VoiceApplyPlan.planCocheResuelto(
                                             coche, perfilVozDe(coche), contextoVoz(),
-                                        ), "opción tocada",
+                                        ), loc("opción tocada"),
                                     )
                                 }
                                 opcionParam != null -> {
@@ -3440,7 +3514,7 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = {
                                             VoiceParseContext(conectadoBle = conectado),
                                             contextoVoz(),
                                             acciones,
-                                        ), "opción tocada",
+                                        ), loc("opción tocada"),
                                     )
                                 }
                                 else -> modeloVoz = voiceModelBase().copy(
@@ -3497,7 +3571,7 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = {
                             // verdad); rxLogRefresh solo marca el refresco.
                             rxLogLines = rxLog.lines(),
                             rxLogPaused = rxLogPaused,
-                            rxLogSummaryLabel = rxLog.summaryEs(),
+                            rxLogSummaryLabel = resumenLogRx(),
                             logLines = logLines.toList(),
                         ),
                         onReadAngle = { leerAngulo() },

@@ -25,17 +25,30 @@ object UiLanguage {
         EnDictHomeBase.map + EnDictCarsVoice.map + EnDictMainSettings.map + EXTRA
     }
 
+    private val fragments: List<Pair<String, String>> by lazy {
+        dictionary.entries
+            .filter { it.key.length >= 4 && !it.key.contains("\${") }
+            .map { it.key to it.value }
+            .sortedByDescending { it.first.length }
+    }
+
     fun t(spanish: String): String {
         if (current == VoiceLanguage.ES || spanish.isBlank()) return spanish
         dictionary[spanish]?.let { return it }
-        // Fragmentos con valores interpolados: traducir por partes
-        // conocidas y, en último término, por frases del copiloto.
+        // Texto dinámico ya interpolado: las claves plantilla nunca
+        // casan, así que se traduce por fragmentos conocidos, del más
+        // largo al más corto. Solo si queda español reconocible se cae
+        // al traductor de frases, que estropearía el inglés ya hecho
+        // («a» -> «to», «no» -> «not»).
         var out = spanish
-        for ((es, en) in dictionary) {
-            if (es.length >= 12 && out.contains(es)) out = out.replace(es, en)
+        for ((es, en) in fragments) {
+            if (out.contains(es)) out = out.replace(es, en)
         }
-        if (out != spanish) return EnglishVoice.fromSpanish(out)
-        return EnglishVoice.fromSpanish(spanish)
+        val quedaEspanol = Regex(
+            "[áéíóúñ¡¿]|\\b(el|la|los|las|de|del|para|con|sin|que|por|" +
+                "una|uno|este|esta|tu|tus|se|al|en|y|o)\\b",
+        ).containsMatchIn(out)
+        return if (quedaEspanol) EnglishVoice.fromSpanish(out) else out
     }
 
     /** Etiquetas cortas de datos (esfuerzo, dificultad, confianza...). */
@@ -107,6 +120,11 @@ object UiLanguage {
         "Saturación (clipping)" to "Saturation (clipping)",
         "Latigazos" to "Kicks",
         "Giro excesivo" to "Excessive steering",
+        "Foto de" to "Photo of",
+        "clase" to "class",
+        "guardado en tu móvil" to "saved on your phone",
+        "en tu móvil" to "on your phone",
+        "No he podido leer tu ajuste actual" to "I could not read your current setting",
     )
 }
 

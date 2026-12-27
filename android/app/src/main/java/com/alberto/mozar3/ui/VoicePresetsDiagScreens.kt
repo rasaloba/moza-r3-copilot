@@ -1,5 +1,6 @@
 package com.alberto.mozar3.ui
 
+import com.alberto.mozar3.ui.strings.UiLanguage
 import com.alberto.mozar3.ui.strings.t
 
 import androidx.compose.foundation.layout.Arrangement
@@ -119,11 +120,11 @@ fun VoiceScreen(
             )
             Text(
                 if (model.callActive) {
-                    "Llamada en curso: te escucho y te respondo por voz. " +
-                        "Di «cuelga» o toca Colgar para terminar."
+                    t("Llamada en curso: te escucho y te respondo por voz. ") +
+                        t("Di «cuelga» o toca Colgar para terminar.")
                 } else {
-                    "El micrófono solo se usa cuando lo tocas o durante " +
-                        "la llamada con el copiloto. No escucha en segundo plano."
+                    t("El micrófono solo se usa cuando lo tocas o durante ") +
+                        t("la llamada con el copiloto. No escucha en segundo plano.")
                 },
                 style = MaterialTheme.typography.bodyMedium
             )
@@ -155,7 +156,7 @@ fun VoiceScreen(
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
-                        model.callPhaseLabel,
+                        t(model.callPhaseLabel),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.semantics {
                             liveRegion = LiveRegionMode.Polite
@@ -169,7 +170,7 @@ fun VoiceScreen(
                         )
                         model.callTurns.takeLast(8).forEach { (esUsuario, texto) ->
                             Text(
-                                (if (esUsuario) "Tú: " else "Copiloto: ") + texto,
+                                (if (esUsuario) t("Tú: ") else t("Copiloto: ")) + texto,
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = if (esUsuario) {
                                     FontWeight.Normal
@@ -186,8 +187,8 @@ fun VoiceScreen(
                     } else {
                         Text(
                             t("Escucha continua: hablas, te respondo por voz ") +
-                                "y sigo escuchando, como una llamada. " +
-                                "La pantalla se mantiene encendida.",
+                                t("y sigo escuchando, como una llamada. ") +
+                                t("La pantalla se mantiene encendida."),
                             style = MaterialTheme.typography.bodyMedium,
                         )
                         Button(
@@ -214,7 +215,7 @@ fun VoiceScreen(
                             CircularProgressIndicator(Modifier.padding(end = 12.dp))
                         }
                         Text(
-                            text = when (model.state) {
+                            text = t(when (model.state) {
                                 VoiceUiState.Idle -> "Toca el micrófono y di un comando"
                                 VoiceUiState.Listening -> "Escuchando…"
                                 VoiceUiState.Processing -> "Procesando…"
@@ -223,13 +224,13 @@ fun VoiceScreen(
                                 VoiceUiState.NotUnderstood -> "No te he entendido"
                                 VoiceUiState.Error -> "Algo ha fallado"
                                 VoiceUiState.Done -> "Hecho"
-                            },
+                            }),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
-                    model.transcript?.let { Text(t("Has dicho: “$it”")) }
-                    model.interpretation?.let { Text(t("He entendido: $it")) }
+                    model.transcript?.let { Text(t("Has dicho: ") + "“$it”") }
+                    model.interpretation?.let { Text(t("He entendido: ") + t(it)) }
                     model.message?.let { Text(t(it)) }
                 }
             }
@@ -248,13 +249,13 @@ fun VoiceScreen(
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
                         .semantics {
                             contentDescription =
-                                t("Opción ${index + 1}: ${option.label}") +
-                                    (option.detail?.let { ", $it" } ?: "")
+                                t("Opción ") + "${index + 1}: " + t(option.label) +
+                                    (option.detail?.let { ", " + t(it) } ?: "")
                         }.heightIn(min = 48.dp)
                 ) {
                     Text(
-                        t("${index + 1}. ${option.label}") +
-                            (option.detail?.let { " ($it)" } ?: "")
+                        "${index + 1}. " + t(option.label) +
+                            (option.detail?.let { " (" + t(it) + ")" } ?: "")
                     )
                 }
             }
@@ -337,10 +338,10 @@ fun VoiceScreen(
                     )
                     Button(
                         onClick = {
-                            val t = textoManual.trim()
-                            if (t.isNotEmpty()) {
+                            val comando = textoManual.trim()
+                            if (comando.isNotEmpty()) {
                                 textoManual = ""
-                                onManualText(t(t))
+                                onManualText(comando)
                             }
                         },
                         enabled = textoManual.isNotBlank(),
@@ -380,11 +381,11 @@ fun VoiceScreen(
         if (model.examples.isNotEmpty()) {
             item {
                 Text(t("Ejemplos"), style = MaterialTheme.typography.titleSmall)
-                model.examples.forEach { Text(t("• “$it”")) }
+                model.examples.forEach { Text("• “" + t(it) + "”") }
                 Spacer(Modifier.height(4.dp))
                 Text(
                     t("Calibración, resets, firmware y modo USB no se hacen por voz: ") +
-                        "hazlos en la app oficial de Moza.",
+                        t("hazlos en la app oficial de Moza."),
                     style = MaterialTheme.typography.bodySmall
                 )
             }
@@ -458,10 +459,10 @@ fun PresetsScreen(
                 Spacer(Modifier.height(8.dp))
                 Text(
                     if (!isConnected) {
-                        "Sin conexión: puedes consultar presets, pero no aplicarlos. " +
-                            "Conecta y lee tu R3 antes de aplicar cambios."
+                        t("Sin conexión: puedes consultar presets, pero no aplicarlos. ") +
+                            t("Conecta y lee tu R3 antes de aplicar cambios.")
                     } else {
-                        "Modo solo lectura: aplicar presets está bloqueado hasta validar " +
+                        t("Modo solo lectura: aplicar presets está bloqueado hasta validar ") +
                             t("la lectura del ángulo. No se enviará ningún comando.")
                     },
                     style = MaterialTheme.typography.bodyMedium,
@@ -498,19 +499,19 @@ modifier = Modifier.heightIn(min = 48.dp),
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
-                            if (presets.isEmpty()) {
+                            t(if (presets.isEmpty()) {
                                 "Todavía no tienes presets"
                             } else {
                                 "Ningún preset de este tipo"
-                            },
+                            }),
                             style = MaterialTheme.typography.titleMedium
                         )
                         Text(
                             if (presets.isEmpty()) {
-                                "Guarda la configuración actual para reutilizarla."
+                                t("Guarda la configuración actual para reutilizarla.")
                             } else {
-                                "Prueba con «Todos»: los presets de otros " +
-                                    "componentes siguen en tu biblioteca."
+                                t("Prueba con «Todos»: los presets de otros ") +
+                                    t("componentes siguen en tu biblioteca.")
                             }
                         )
                     }
@@ -528,15 +529,19 @@ modifier = Modifier.heightIn(min = 48.dp),
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(preset.name, style = MaterialTheme.typography.titleMedium)
                     Text(
-                        t("${preset.component.label} · ") +
-                            if (preset.isOfficial) "Oficial Moza" else "Mío",
+                        t(preset.component.label) + " · " +
+                            if (preset.isOfficial) t("Oficial Moza") else t("Mío"),
                         style = MaterialTheme.typography.bodySmall
                     )
                     Text(t(preset.summary), style = MaterialTheme.typography.bodyMedium)
                     preset.changeCount?.let { count ->
                         Text(
-                            if (count == 1) "Se cambiará 1 ajuste frente a tu estado actual."
-                            else "Se cambiarán $count ajustes frente a tu estado actual.",
+                            if (count == 1) {
+                                t("Se cambiará 1 ajuste frente a tu estado actual.")
+                            } else {
+                                t("Se cambiarán ") + count +
+                                    t(" ajustes frente a tu estado actual.")
+                            },
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -559,25 +564,25 @@ modifier = Modifier.heightIn(min = 48.dp),
                             TextButton(
                                 onClick = { pendingRename = preset },
                                 modifier = Modifier.semantics {
-                                    contentDescription = t("Renombrar ${preset.name}")
+                                    contentDescription = t("Renombrar ") + preset.name
                                 }.heightIn(min = 48.dp),
                             ) { Text(t("Renombrar")) }
                             TextButton(
                                 onClick = { onDuplicate(preset.id) },
                                 modifier = Modifier.semantics {
-                                    contentDescription = t("Duplicar ${preset.name}")
+                                    contentDescription = t("Duplicar ") + preset.name
                                 }.heightIn(min = 48.dp),
                             ) { Text(t("Duplicar")) }
                             TextButton(
                                 onClick = { pendingReplace = preset },
                                 modifier = Modifier.semantics {
-                                    contentDescription = t("Reemplazar ${preset.name}")
+                                    contentDescription = t("Reemplazar ") + preset.name
                                 }.heightIn(min = 48.dp),
                             ) { Text(t("Reemplazar")) }
                             TextButton(
                                 onClick = { pendingDelete = preset },
                                 modifier = Modifier.semantics {
-                                    contentDescription = t("Borrar ${preset.name}")
+                                    contentDescription = t("Borrar ") + preset.name
                                 }.heightIn(min = 48.dp),
                             ) { Text(t("Borrar")) }
                         }
@@ -590,11 +595,15 @@ modifier = Modifier.heightIn(min = 48.dp),
     pendingApply?.let { preset ->
         AlertDialog(
             onDismissRequest = { pendingApply = null },
-            title = { Text(t("Aplicar preset “${preset.name}”")) },
+            title = { Text(t("Aplicar preset “") + preset.name + "”") },
             text = {
                 Text(
                     (preset.changeCount?.let {
-                        if (it == 1) "Se cambiará 1 ajuste. " else "Se cambiarán $it ajustes. "
+                        if (it == 1) {
+                            t("Se cambiará 1 ajuste. ")
+                        } else {
+                            t("Se cambiarán ") + it + t(" ajustes. ")
+                        }
                     } ?: "") +
                         t("Se guardará una copia del estado actual para deshacer.")
                 )
@@ -662,7 +671,7 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = { pendingRename = null }) { 
     pendingReplace?.let { preset ->
         AlertDialog(
             onDismissRequest = { pendingReplace = null },
-            title = { Text(t("¿Reemplazar “${preset.name}”?")) },
+            title = { Text(t("¿Reemplazar “") + preset.name + "”?") },
             text = { Text(t("Se guardará la configuración actual con ese nombre.")) },
             confirmButton = {
                 Button(
@@ -680,7 +689,7 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = { pendingReplace = null }) {
     pendingDelete?.let { preset ->
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
-            title = { Text(t("¿Borrar “${preset.name}”?")) },
+            title = { Text(t("¿Borrar “") + preset.name + "”?") },
             text = {
                 Text(t("Se borrará solo de esta app. No se cambiará ningún ajuste del R3."))
             },
@@ -761,9 +770,9 @@ private val SERIAL_REGEX = Regex("(?i)\\b(?:serie|serial|sn|s/n)\\s*[:=]?\\s*\\S
  * salir la dirección Bluetooth completa, un UUID ni un número de serie.
  */
 fun sanitizeDiagnosticLog(raw: String): String = raw
-    .replace(MAC_REGEX, "[dirección oculta]")
-    .replace(UUID_REGEX, "[identificador oculto]")
-    .replace(SERIAL_REGEX, "[serie oculta]")
+    .replace(MAC_REGEX, t("[dirección oculta]"))
+    .replace(UUID_REGEX, t("[identificador oculto]"))
+    .replace(SERIAL_REGEX, t("[serie oculta]"))
 
 /**
  * Diagnóstico: lecturas seguras y, solo aquí, la prueba de escritura
@@ -798,7 +807,7 @@ fun DiagnosticsScreen(
     onExportSanitizedLog: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val sanitizedLog = remember(model.logLines) {
+    val sanitizedLog = remember(model.logLines, UiLanguage.current) {
         sanitizeDiagnosticLog(model.logLines.joinToString("\n"))
     }
 
@@ -843,12 +852,12 @@ fun DiagnosticsScreen(
                     Text(t("Primera prueba segura"), style = MaterialTheme.typography.titleMedium)
                     Text(
                         t("Antes de leer: volante quieto y centrado, manos fuera, pies fuera ") +
-                            "de los pedales, sin partida con fuerza activa y con la app oficial " +
+                            t("de los pedales, sin partida con fuerza activa y con la app oficial ") +
                             t("cerrada. Anota en privado el ángulo que muestra la app oficial.")
                     )
                     Text(
                         t("Solo lectura: pide el ángulo actual y no cambia ningún ajuste. ") +
-                            "Si la base no responde, no se escribe nada: comprueba las " +
+                            t("Si la base no responde, no se escribe nada: comprueba las ") +
                             t("notificaciones, reconecta una vez y detén las pruebas.")
                     )
                     Button(
@@ -866,12 +875,12 @@ fun DiagnosticsScreen(
                     }
                     model.angleReadValueLabel?.let { value ->
                         Text(
-                            t("Valor leído del ángulo: $value"),
+                            t("Valor leído del ángulo: ") + t(value),
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
                             t("Compáralo con el que muestra la app oficial: si coincide es ") +
-                                "giro total; si es la mitad, son grados por lado."
+                                t("giro total; si es la mitad, son grados por lado.")
                         )
                     }
                     Text(
@@ -892,12 +901,12 @@ fun DiagnosticsScreen(
                     )
                     Text(
                         t("Prueba opcional: sube tu FFB 1 % (por ejemplo 70 % → 71 %), ") +
-                            "lo verifica leyendo y restaura el original. " +
+                            t("lo verifica leyendo y restaura el original. ") +
                             t("No cambia ningún otro ajuste.")
                     )
                     Text(
                         t("Antes: volante quieto y centrado, manos fuera, sin ") +
-                            "partida con fuerza activa y app oficial cerrada."
+                            t("partida con fuerza activa y app oficial cerrada.")
                     )
                     Button(
                         onClick = { showConfirm = true },
@@ -906,11 +915,11 @@ fun DiagnosticsScreen(
                         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
                     ) {
                         Text(
-                            if (model.isRunningFfbTest) {
+                            t(if (model.isRunningFfbTest) {
                                 "Probando escritura FFB…"
                             } else {
                                 "Prueba de escritura segura FFB"
-                            }
+                            })
                         )
                     }
                     if (!model.isConnected) {
@@ -921,7 +930,7 @@ fun DiagnosticsScreen(
                     }
                     model.ffbTestResultLabel?.let { result ->
                         Text(
-                            result,
+                            t(result),
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.semantics {
                                 liveRegion = LiveRegionMode.Polite
@@ -940,7 +949,7 @@ fun DiagnosticsScreen(
                                 t("leyendo, se restaurará el valor original exacto ") +
                                 t("y se verificará otra vez. Cada paso quedará en ") +
                                 t("el registro. Mantén el volante quieto y sin ") +
-                                "partida activa."
+                                t("partida activa.")
                         )
                     },
                     confirmButton = {
@@ -971,14 +980,14 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = { showConfirm = false }) {
                         t("Buscamos el comando de Road Sensitivity (oficial 9), ") +
                             t("interpolación (oficial 0) y límite suave (apagado). ") +
                             t("El filtro FFB ya tiene un probable: cmd12 leído 46. ") +
-                            "Esta tanda lee solo comandos candidatos documentados " +
+                            t("Esta tanda lee solo comandos candidatos documentados ") +
                             t("y no escribe nada: ningún ajuste cambiará.")
                     )
                     Text(
                         t("Un crudo que coincida con lo esperado no confirma el ") +
                             t("comando por sí solo (un 0, en especial, vale para ") +
                             t("casi todo). Para confirmarlo habrá que cambiar solo ") +
-                            "ese ajuste en la app oficial y releer: si esta " +
+                            t("ese ajuste en la app oficial y releer: si esta ") +
                             t("lectura se mueve igual, entonces sí.")
                     )
                     Button(
@@ -988,11 +997,11 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = { showConfirm = false }) {
                         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
                     ) {
                         Text(
-                            if (model.isReadingCandidates) {
+                            t(if (model.isReadingCandidates) {
                                 "Leyendo candidatos…"
                             } else {
                                 "Leer candidatos (solo lectura)"
-                            }
+                            })
                         )
                     }
                     if (!model.isConnected) {
@@ -1003,7 +1012,7 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = { showConfirm = false }) {
                     }
                     model.candidateResultLabel?.let { result ->
                         Text(
-                            result,
+                            t(result),
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.semantics {
                                 liveRegion = LiveRegionMode.Polite
@@ -1019,25 +1028,26 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = { showConfirm = false }) {
                         model.candidateRows.forEach { row ->
                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(
-                                    t("${row.cmdLabel} · crudo ${row.rawLabel}"),
+                                    row.cmdLabel + t(" · crudo ") + t(row.rawLabel),
                                     fontWeight = FontWeight.SemiBold,
                                     fontFamily = FontFamily.Monospace
                                 )
                                 Text(
-                                    t("Hipótesis: ${row.hypothesisLabel} · ") +
-                                        "Esperado: ${row.expectedLabel}",
+                                    t("Hipótesis: ") + t(row.hypothesisLabel) +
+                                        " · " + t("Esperado: ") +
+                                        t(row.expectedLabel),
                                     style = MaterialTheme.typography.bodySmall
                                 )
                                 Text(
-                                    row.verdictLabel,
+                                    t(row.verdictLabel),
                                     style = MaterialTheme.typography.bodySmall
                                 )
                             }
                         }
                         Text(
                             t("Sin respuesta no significa «no existe»: puede ser ") +
-                                "timeout o comando no implementado. Nada de esto " +
-                                "habilita escribir esos comandos.",
+                                t("timeout o comando no implementado. Nada de esto ") +
+                                t("habilita escribir esos comandos."),
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -1054,22 +1064,22 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = { showConfirm = false }) {
                     )
                     Text(
                         t("Toda notificación recibida, en una sección separada ") +
-                            "para no inundar el registro principal: hora, " +
+                            t("para no inundar el registro principal: hora, ") +
                             t("característica (UUID corto) y hex crudo. Sin ") +
                             t("dirección Bluetooth, sin número de serie y sin ") +
-                            "nombre completo del dispositivo. Buffer de 500 " +
+                            t("nombre completo del dispositivo. Buffer de 500 ") +
                             t("líneas: al llenarse se descartan las más antiguas.")
                     )
                     Text(
                         t("Para los pedales: pulsa Limpiar, pisa solo el ") +
                             t("acelerador (en esta pantalla también se leen ") +
-                            "los pedales en vivo, solo lectura grupo 37), " +
-                            "pulsa Pausar y luego Copiar log RX. No se " +
+                            t("los pedales en vivo, solo lectura grupo 37), ") +
+                            t("pulsa Pausar y luego Copiar log RX. No se ") +
                             t("escribe nada en pedales ni en calibración; la ") +
                             t("cuenta atrás de calibración es de la app oficial.")
                     )
                     model.rxLogSummaryLabel?.let { summary ->
-                        Text(t(summary), fontWeight = FontWeight.SemiBold)
+                        Text(summary, fontWeight = FontWeight.SemiBold)
                     }
                     Row(
                         Modifier.fillMaxWidth(),
@@ -1105,10 +1115,10 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = { showConfirm = false }) {
                     if (model.rxLogLines.isEmpty()) {
                         Text(
                             if (model.rxLogPaused) {
-                                "Log RX en pausa y vacío: pulsa Reanudar para " +
-                                    "volver a registrar notificaciones."
+                                t("Log RX en pausa y vacío: pulsa Reanudar para ") +
+                                    t("volver a registrar notificaciones.")
                             } else {
-                                "Todavía no se ha recibido ninguna notificación."
+                                t("Todavía no se ha recibido ninguna notificación.")
                             },
                             style = MaterialTheme.typography.bodySmall
                         )
@@ -1120,9 +1130,9 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = { showConfirm = false }) {
                         val shown = model.rxLogLines.takeLast(100)
                         if (model.rxLogLines.size > shown.size) {
                             Text(
-                                t("Mostrando las últimas ${shown.size} de ") +
-                                    t("${model.rxLogLines.size} líneas; copiar/") +
-                                    "exportar incluye todas.",
+                                t("Mostrando las últimas ") + shown.size +
+                                    t(" de ") + model.rxLogLines.size +
+                                    t(" líneas; copiar/exportar incluye todas."),
                                 style = MaterialTheme.typography.bodySmall
                             )
                         }

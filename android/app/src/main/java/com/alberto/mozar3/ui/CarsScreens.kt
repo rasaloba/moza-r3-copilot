@@ -1,6 +1,9 @@
 package com.alberto.mozar3.ui
 
+import com.alberto.mozar3.ui.strings.EnDictCarsVoice
+import com.alberto.mozar3.ui.strings.UiLanguage
 import com.alberto.mozar3.ui.strings.t
+import com.alberto.mozar3.voice.VoiceLanguage
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -253,7 +256,7 @@ fun CarsScreen(
                 modifier = Modifier.semantics { heading() },
             )
             Text(
-                t("${visibleCars.size} de ${cars.size} coches"),
+                "${visibleCars.size}" + t(" de ") + "${cars.size}" + t(" coches"),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -338,24 +341,24 @@ fun CarsScreen(
             ) {
                 Text(
                     if (cars.isEmpty()) {
-                        "Todavía no hay coches cargados"
+                        t("Todavía no hay coches cargados")
                     } else {
-                        "Ningún coche coincide"
+                        t("Ningún coche coincide")
                     },
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
                     when {
                         cars.isEmpty() ->
-                            "Espera a que carguen los perfiles; si el aviso de " +
-                                "arriba marca un error, los datos no se han " +
+                            t("Espera a que carguen los perfiles; si el aviso de ") +
+                                t("arriba marca un error, los datos no se han ") +
                                 t("podido leer y no hay nada que buscar todavía.")
                         gameFilter == CarGameFilter.FAVORITES && query.isBlank() ->
-                            "Sin favoritos todavía. Marca un coche como favorito para encontrarlo rápido."
+                            t("Sin favoritos todavía. Marca un coche como favorito para encontrarlo rápido.")
                         gameFilter == CarGameFilter.RECENT && query.isBlank() ->
-                            "Sin coches recientes. Los coches que apliques aparecerán aquí."
+                            t("Sin coches recientes. Los coches que apliques aparecerán aquí.")
                         else ->
-                            "Prueba con la marca, parte del modelo o quita algún filtro."
+                            t("Prueba con la marca, parte del modelo o quita algún filtro.")
                     },
                 )
                 if (cars.isNotEmpty()) {
@@ -401,17 +404,18 @@ private fun CarRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(
-                onClickLabel = "Ver detalle de ${car.name}",
+                onClickLabel = t("Ver detalle de ") + car.name,
                 role = Role.Button,
                 onClick = onClick,
             )
             .semantics {
                 contentDescription =
-                    t("${car.name}, ${car.game}, clase ${car.carClass}, ") +
-                        "giro total ${car.lockDegreesTotal} grados, " +
-                        "dureza ${car.effortLabel}" +
-                        (difficulty?.let { ", dificultad ${it.lowercase()}" } ?: "") +
-                        if (car.isFavorite) ", favorito" else ""
+                    car.name + ", " + car.game + t(", clase ") +
+                        t(car.carClass) + ", " +
+                        t("giro total ") + "${car.lockDegreesTotal}" +
+                        t(" grados, ") + t("dureza ") + t(car.effortLabel) +
+                        (difficulty?.let { t(", dificultad ") + it.lowercase() } ?: "") +
+                        if (car.isFavorite) t(", favorito") else ""
             },
     ) {
         Row(
@@ -444,18 +448,19 @@ private fun CarRow(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    t("${shortGameCode(car)} · Clase ${car.carClass}") +
-                        (car.content?.let { " · $it" } ?: ""),
+                    shortGameCode(car) + t(" · Clase ") + t(car.carClass) +
+                        (car.content?.let { " · " + t(it) } ?: ""),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    t("Giro ${car.lockDegreesTotal}° · Dureza ${car.effortLabel}") +
-                        (difficulty?.let { " · Dificultad ${it.lowercase()}" } ?: "") +
+                    t("Giro ") + "${car.lockDegreesTotal}°" + t(" · Dureza ") +
+                        t(car.effortLabel) +
+                        (difficulty?.let { t(" · Dificultad ") + it.lowercase() } ?: "") +
                         if (car.lockConfidence.equals("baja", ignoreCase = true)) {
-                            " · Ángulo estimado"
+                            t(" · Ángulo estimado")
                         } else {
                             ""
                         },
@@ -475,9 +480,9 @@ private fun CarRow(
                     .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                     .semantics {
                         contentDescription = if (car.isFavorite) {
-                            "Quitar ${car.name} de favoritos"
+                            t("Quitar ") + car.name + t(" de favoritos")
                         } else {
-                            "Guardar ${car.name} como favorito"
+                            t("Guardar ") + car.name + t(" como favorito")
                         }
                     }.heightIn(min = 48.dp),
             ) {
@@ -573,14 +578,14 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = onBack) { Text(t("‹ Volver
                 onClick = { onToggleFavorite(car) },
                 modifier = Modifier.weight(1f).semantics {
                     contentDescription = if (car.isFavorite) {
-                        "Quitar ${car.name} de favoritos"
+                        t("Quitar ") + car.name + t(" de favoritos")
                     } else {
-                        "Guardar ${car.name} como favorito"
+                        t("Guardar ") + car.name + t(" como favorito")
                     }
                 }.heightIn(min = 48.dp),
             ) {
                 Text(
-                    if (car.isFavorite) "★ Favorito" else "☆ Favorito",
+                    if (car.isFavorite) t("★ Favorito") else t("☆ Favorito"),
                     modifier = Modifier.fillMaxWidth(),
                     textAlign = TextAlign.End,
                 )
@@ -606,8 +611,8 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = onBack) { Text(t("‹ Volver
                 modifier = Modifier.semantics { heading() },
             )
             Text(
-                t("${car.game} · Clase ${car.carClass}") +
-                    (car.content?.let { " · $it" } ?: ""),
+                car.game + t(" · Clase ") + t(car.carClass) +
+                    (car.content?.let { " · " + t(it) } ?: ""),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -615,7 +620,9 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = onBack) { Text(t("‹ Volver
                 DifficultyChip(difficulty)
             }
             if (descriptionText != null) {
-                Text(t(descriptionText), style = MaterialTheme.typography.bodyLarge)
+                // Ya cargada en el idioma activo (descripciones-en en English):
+                // pasarla por t() la estropearía (p. ej. "no" -> "not").
+                Text(descriptionText, style = MaterialTheme.typography.bodyLarge)
             }
         }
 
@@ -629,44 +636,48 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = onBack) { Text(t("‹ Volver
                     ),
                     KeyDatum(
                         label = "Clase",
-                        value = car.carClass,
-                        sub = car.content,
+                        value = t(car.carClass),
+                        sub = car.content?.let { t(it) },
                     ),
                     KeyDatum(
                         label = "Ángulo total",
                         value = "${car.lockDegreesTotal}°",
                         sub = if (car.lockConfidence.equals("baja", ignoreCase = true)) {
-                            "Ángulo estimado"
+                            t("Ángulo estimado")
                         } else {
-                            "Confianza " + car.lockConfidence.replace('_', ' ')
+                            t("Confianza ") +
+                                t(car.lockConfidence.replace('_', ' '))
                         },
                     ),
                     KeyDatum(
                         label = "Ángulo a aplicar",
                         value = "${car.appliedDegreesTotal}°",
                         sub = when {
-                            isCompetizione -> "Base y juego a 900°"
-                            car.lockDegreesTotal > 900 -> "Capado a 900° por seguridad"
-                            else -> "Giro del coche"
+                            isCompetizione -> t("Base y juego a 900°")
+                            car.lockDegreesTotal > 900 -> t("Capado a 900° por seguridad")
+                            else -> t("Giro del coche")
                         },
                     ),
                     KeyDatum(
                         label = "Esfuerzo",
-                        value = car.effortLabel.replaceFirstChar { it.uppercase() },
+                        value = t(car.effortLabel)
+                            .replaceFirstChar { it.uppercase() },
                         sub = effortDots(car.effortLevel1To6) +
-                            "  nivel ${car.effortLevel1To6.coerceIn(1, 6)} de 6",
+                            "  " + t("nivel ") +
+                            "${car.effortLevel1To6.coerceIn(1, 6)}" + t(" de 6"),
                     ),
                     KeyDatum(
                         label = "FFB / ganancia sugerida",
                         value = listOfNotNull(
-                            mozaFfb?.let { "Base $it" },
-                            suggestedGainPct?.let { "Juego $it %" },
-                        ).joinToString(" · ").ifBlank { "Ver guía del juego" },
+                            mozaFfb?.let { t("Base ") + it },
+                            suggestedGainPct?.let { t("Juego ") + "$it %" },
+                        ).joinToString(" · ").ifBlank { t("Ver guía del juego") },
                         sub = if (car.userHardnessOffsetPct != 0 && suggestedGainPct != null) {
-                            "Con tu ajuste: " +
-                                "${(suggestedGainPct + car.userHardnessOffsetPct).coerceIn(0, 100)} % en el juego"
+                            t("Con tu ajuste: ") +
+                                "${(suggestedGainPct + car.userHardnessOffsetPct).coerceIn(0, 100)}" +
+                                t(" % en el juego")
                         } else {
-                            "La dureza vive en la ganancia del juego"
+                            t("La dureza vive en la ganancia del juego")
                         },
                     ),
                 ),
@@ -680,17 +691,17 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = onBack) { Text(t("‹ Volver
             }
             NoticeText(
                 if (isCompetizione) {
-                    "En Competizione deja la base y el juego a 900°; el juego aplicará " +
-                        "el tope de este coche (${car.lockDegreesTotal}°)."
+                    t("En Competizione deja la base y el juego a 900°; el juego aplicará ") +
+                        t("el tope de este coche (") + "${car.lockDegreesTotal}°)."
                 } else {
-                    "En Assetto Corsa se propone el giro del coche con el límite seguro " +
+                    t("En Assetto Corsa se propone el giro del coche con el límite seguro ") +
                         t("indicado. Comprueba la relación 1:1 antes de salir a pista.")
                 },
             )
-            DetailLine("Confianza del ángulo", confidenceText(t(car.lockConfidence)))
+            DetailLine("Confianza del ángulo", confidenceText(car.lockConfidence))
             if (car.explanationEs.isNotBlank()) {
                 Text(
-                    t("Base del perfil: ${car.explanationEs}"),
+                    t("Base del perfil: ") + tDyn(car.explanationEs),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -706,7 +717,7 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = onBack) { Text(t("‹ Volver
                 style = MaterialTheme.typography.bodyMedium,
             )
             if (!canApplyProfile && !applyBlockedReason.isNullOrBlank()) {
-                NoticeText(t(applyBlockedReason))
+                NoticeText(tDyn(applyBlockedReason))
             }
             if (canApplyProfile && applyPlan == null) {
                 NoticeText(
@@ -729,9 +740,9 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = onBack) { Text(t("‹ Volver
             ) {
                 Text(
                     when {
-                        isApplying -> "Aplicando y verificando por lectura…"
-                        alreadyMatches -> "Ya aplicado en tu R3"
-                        else -> "Aplicar perfil al R3"
+                        isApplying -> t("Aplicando y verificando por lectura…")
+                        alreadyMatches -> t("Ya aplicado en tu R3")
+                        else -> t("Aplicar perfil al R3")
                     },
                     style = MaterialTheme.typography.labelLarge,
                 )
@@ -752,7 +763,7 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = onBack) { Text(t("‹ Volver
             }
             if (!applyResultText.isNullOrBlank()) {
                 Text(
-                    applyResultText,
+                    tDyn(applyResultText),
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.semantics {
@@ -765,9 +776,10 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = onBack) { Text(t("‹ Volver
         DetailSection(title = "Dureza para este coche") {
             Text(
                 if (car.userHardnessOffsetPct == 0) {
-                    "Perfil recomendado"
+                    t("Perfil recomendado")
                 } else {
-                    "Tu ajuste: ${signedPct(car.userHardnessOffsetPct)} frente al recomendado"
+                    t("Tu ajuste: ") + signedPct(car.userHardnessOffsetPct) +
+                        t(" frente al recomendado")
                 },
                 style = MaterialTheme.typography.bodyLarge,
             )
@@ -814,7 +826,7 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = { onResetHardness(car) }) {
                 t("Esto es lo que la app escribirá en la base al aplicar el perfil. ") +
                     t("Antes verás las diferencias exactas frente a tu R3, podrás ") +
                     t("cancelar y, después, deshacerlo. El filtro y la sensibilidad ") +
-                    "de carretera no se aplican: siguen sin confirmar.",
+                    t("de carretera no se aplican: siguen sin confirmar."),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -841,8 +853,9 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = { onResetHardness(car) }) {
                 currentComparisons.forEach { comparison ->
                     DetailLine(
                         label = comparison.label,
-                        value = "${comparison.currentValue ?: "Sin leer"} → " +
-                            comparison.proposedValue,
+                        value = (comparison.currentValue?.let { tDyn(it) }
+                            ?: t("Sin leer")) + " → " +
+                            tDyn(comparison.proposedValue),
                     )
                 }
             }
@@ -893,10 +906,10 @@ private fun CarMemorySection(
     DetailSection(title = "Tus ajustes para este coche") {
         Text(
             if (memory.summary.isBlank()) {
-                "Sin ajustes propios activos; queda el historial."
+                t("Sin ajustes propios activos; queda el historial.")
             } else {
-                "Con tus ajustes: ${memory.summary}. Se suman al perfil " +
-                    "cada vez que lo aplicas."
+                t("Con tus ajustes: ") + tDyn(memory.summary) +
+                    t(". Se suman al perfil ") + t("cada vez que lo aplicas.")
             },
             style = MaterialTheme.typography.bodyLarge,
         )
@@ -917,22 +930,22 @@ private fun CarMemorySection(
             memory.entries.forEach { entry ->
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        entry.what + if (entry.undone) " (deshecho)" else "",
+                        tDyn(entry.what) + if (entry.undone) t(" (deshecho)") else "",
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.SemiBold,
                     )
                     Text(
                         listOfNotNull(
-                            entry.whenLabel,
-                            entry.symptomLabel,
-                            entry.feedbackLabel?.let { "Tu respuesta: $it" },
+                            enDateLabel(entry.whenLabel),
+                            entry.symptomLabel?.let { t(it) },
+                            entry.feedbackLabel?.let { t("Tu respuesta: ") + t(it) },
                         ).joinToString(" · "),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     if (entry.why.isNotBlank()) {
                         Text(
-                            entry.why,
+                            tDyn(entry.why),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -1032,7 +1045,7 @@ private fun ApplyPlanConfirmationDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(t("Aplicar al R3: ${plan.tituloEs}")) },
+        title = { Text(t("Aplicar al R3: ") + tDyn(plan.tituloEs)) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -1042,35 +1055,46 @@ private fun ApplyPlanConfirmationDialog(
                     Text(t("Sin cambios: tu R3 ya coincide con el destino."))
                 } else {
                     Text(
-                        t("Se cambiarán ${plan.cambios.size} ajustes, en este orden. ") +
-                            t("Cada escritura se verificará releyendo el valor."),
+                        (if (plan.cambios.size == 1) {
+                            t("Se cambiará 1 ajuste, en este orden. ")
+                        } else {
+                            t("Se cambiarán ") + "${plan.cambios.size}" +
+                                t(" ajustes, en este orden. ")
+                        }) + t("Cada escritura se verificará releyendo el valor."),
                         fontWeight = FontWeight.SemiBold,
                     )
                     plan.cambios.forEach { cambio ->
-                        Text(t("• ${cambio.descripcionEs()}"))
+                        Text(
+                            "• " + t(cambio.nombreEs) + ": " +
+                                "${cambio.valorUiAnterior} -> ${cambio.valorUi}" +
+                                (if (cambio.unidadEs.isBlank()) "" else
+                                    " " + t(cambio.unidadEs)) +
+                                t(" (crudo ") +
+                                "${cambio.valorCrudoAnterior} -> ${cambio.valorCrudo})",
+                        )
                     }
                 }
                 if (plan.sinLectura.isNotEmpty()) {
                     Text(
                         t("Sin lectura previa (no se tocarán): ") +
-                            plan.sinLectura.joinToString(", ") { it.nombreEs },
+                            plan.sinLectura.joinToString(", ") { t(it.nombreEs) },
                         color = MaterialTheme.colorScheme.error,
                     )
                 }
                 if (plan.excluidos.isNotEmpty()) {
                     Text(t("No se aplicará:"), fontWeight = FontWeight.SemiBold)
                     plan.excluidos.forEach { excluido ->
-                        Text(t("• ${excluido.nombreEs}: ${excluido.motivoEs}"))
+                        Text("• " + tDyn(excluido.nombreEs) + ": " + tDyn(excluido.motivoEs))
                     }
                 }
                 if (plan.guiaEnJuegoEs.isNotEmpty()) {
                     Text(t("Pon a mano en el juego:"), fontWeight = FontWeight.SemiBold)
-                    plan.guiaEnJuegoEs.forEach { linea -> Text(t("• $linea")) }
+                    plan.guiaEnJuegoEs.forEach { linea -> Text("• " + enDecimals(tDyn(linea))) }
                 }
-                plan.avisosEs.forEach { aviso -> NoticeText(t(aviso)) }
+                plan.avisosEs.forEach { aviso -> NoticeText(tDyn(aviso)) }
                 Text(
                     t("Se guarda el estado actual para poder deshacer. ") +
-                        "Volante quieto y sin partida en curso.",
+                        t("Volante quieto y sin partida en curso."),
                 )
             }
         },
@@ -1109,7 +1133,7 @@ private fun DetailSection(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
-                title,
+                t(title),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.semantics { heading() },
@@ -1126,7 +1150,7 @@ private fun DetailLine(label: String, value: String) {
         verticalAlignment = Alignment.Top,
     ) {
         Text(
-            label,
+            t(label),
             modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1148,9 +1172,9 @@ private fun SettingLine(setting: CarSettingUi) {
     // («En el juego»): se muestran como viñetas, sin repetir la etiqueta.
     if (setting.label.equals("En el juego", ignoreCase = true)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(t("•"), style = MaterialTheme.typography.bodyLarge)
+            Text("•", style = MaterialTheme.typography.bodyLarge)
             Text(
-                setting.value,
+                enDecimals(tDyn(setting.value)),
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.bodyLarge,
             )
@@ -1158,10 +1182,10 @@ private fun SettingLine(setting: CarSettingUi) {
         return
     }
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        DetailLine(setting.label, setting.value)
+        DetailLine(setting.label, enDecimals(tDyn(setting.value)))
         if (!setting.note.isNullOrBlank()) {
             Text(
-                setting.note,
+                tDyn(setting.note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -1280,17 +1304,17 @@ private fun difficultyLabel(raw: String?): String? {
 private fun DifficultyChip(label: String) {
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val (container, content) = when (label) {
-        "Fácil" -> if (dark) {
+        "Fácil", "Easy" -> if (dark) {
             Color(0xFF1E4620) to Color(0xFFCDEBCF)
         } else {
             Color(0xFFDFF2E1) to Color(0xFF14532D)
         }
-        "Media" -> if (dark) {
+        "Media", "Medium" -> if (dark) {
             Color(0xFF5C4300) to Color(0xFFFFE1A8)
         } else {
             Color(0xFFFDE8B0) to Color(0xFF6B4A00)
         }
-        "Difícil" -> if (dark) {
+        "Difícil", "Hard" -> if (dark) {
             Color(0xFF5F2120) to Color(0xFFFFDAD6)
         } else {
             Color(0xFFFADBD8) to Color(0xFF8B1A1A)
@@ -1303,7 +1327,7 @@ private fun DifficultyChip(label: String) {
         color = container,
         contentColor = content,
         modifier = Modifier.semantics(mergeDescendants = true) {
-            contentDescription = t("Dificultad ${label.lowercase()}")
+            contentDescription = t("Dificultad ") + label.lowercase()
         },
     ) {
         Row(
@@ -1317,7 +1341,7 @@ private fun DifficultyChip(label: String) {
                     .background(content, CircleShape),
             )
             Text(
-                t("Dificultad: $label"),
+                t("Dificultad: ") + label,
                 style = MaterialTheme.typography.labelLarge,
             )
         }
@@ -1348,7 +1372,7 @@ private fun KeyDataGrid(data: List<KeyDatum>) {
                         verticalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
                         Text(
-                            datum.label,
+                            t(datum.label),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -1403,12 +1427,59 @@ private fun suggestedGainPercent(car: CarUiItem): Int? {
 internal fun confidenceText(confidence: String): String = when (
     normalizeCarSearchText(confidence)
 ) {
-    "alta" -> "Alta · ángulo con fuente por coche"
-    "media" -> "Media · ángulo con fuente comunitaria por modelo"
+    "alta" -> t("Alta · ángulo con fuente por coche")
+    "media" -> t("Media · ángulo con fuente comunitaria por modelo")
     "media corroborada" ->
-        "Media corroborada · ángulo confirmado por más de una fuente"
-    "baja" -> "Baja · ángulo estimado por clase; puede necesitar ajuste"
-    else -> confidence.replace('_', ' ').ifBlank { "Sin indicar" }
+        t("Media corroborada · ángulo confirmado por más de una fuente")
+    "baja" -> t("Baja · ángulo estimado por clase; puede necesitar ajuste")
+    else -> confidence.replace('_', ' ').ifBlank { t("Sin indicar") }
+        .let { if (it == t("Sin indicar")) it else t(it) }
 }
+
+/**
+ * Texto dinámico en español que llega ya compuesto (resultado de aplicar,
+ * memoria, guía en juego, plan): [t] solo sustituye fragmentos de 12+
+ * caracteres y las claves con plantilla nunca casan, así que aquí se
+ * aplican los fragmentos del diccionario de coches, del más largo al más
+ * corto, y [t] remata lo que quede. Nombres de coche intactos.
+ */
+private fun tDyn(spanish: String): String {
+    if (UiLanguage.current != VoiceLanguage.EN || spanish.isBlank()) return spanish
+    var out = spanish
+    for ((es, en) in EnDictCarsVoice.map.entries
+        .filter { it.key.length >= 4 && !it.key.contains("\${") }
+        .sortedByDescending { it.key.length }) {
+        if (out.contains(es)) out = out.replace(es, en)
+    }
+    // Solo si queda español reconocible se cae a t(): su traductor por
+    // palabras estropearía el inglés ya traducido ("a" -> "to",
+    // "no" -> "not").
+    val quedaEspanol = Regex(
+        "[áéíóúñ¡¿]|\\b(el|la|los|las|de|del|para|con|sin|que|por|" +
+            "una|uno|este|esta|tu|tus|se|al|en)\\b",
+    ).containsMatchIn(out)
+    return if (quedaEspanol) t(out) else out
+}
+
+/** Fecha del historial («27 dic, 13:47»): mes en inglés en modo English. */
+private fun enDateLabel(label: String): String {
+    if (UiLanguage.current != VoiceLanguage.EN) return label
+    val months = mapOf(
+        "ene" to "Jan", "feb" to "Feb", "mar" to "Mar", "abr" to "Apr",
+        "may" to "May", "jun" to "Jun", "jul" to "Jul", "ago" to "Aug",
+        "sept" to "Sep", "sep" to "Sep", "oct" to "Oct", "nov" to "Nov",
+        "dic" to "Dec",
+    )
+    var out = label
+    for ((es, en) in months) out = out.replace(" $es", " $en")
+    return out
+}
+
+/** Decimales con coma («1,50») a punto en modo English. */
+private fun enDecimals(text: String): String =
+    if (UiLanguage.current != VoiceLanguage.EN) text
+    else text.replace(Regex("(\\d),(\\d)")) {
+        "${it.groupValues[1]}.${it.groupValues[2]}"
+    }
 
 private fun signedPct(value: Int): String = if (value > 0) "+$value %" else "$value %"

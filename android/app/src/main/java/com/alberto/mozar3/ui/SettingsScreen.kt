@@ -311,8 +311,8 @@ fun SettingsScreen(
                             .heightIn(min = 52.dp)
                             .semantics {
                                 contentDescription =
-                                    "Exportar registro de diagnóstico saneado, " +
-                                        "sin dirección Bluetooth ni número de serie"
+                                    t("Exportar registro de diagnóstico saneado, ") +
+                                        t("sin dirección Bluetooth ni número de serie")
                             }.heightIn(min = 48.dp),
                     ) {
                         Text(text = t("Exportar registro saneado"))

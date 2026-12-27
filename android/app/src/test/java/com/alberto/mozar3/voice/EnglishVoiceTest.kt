@@ -182,6 +182,106 @@ class EnglishVoiceTest {
             VoiceLanguageSetting.SYSTEM.resolve(java.util.Locale.forLanguageTag("es-ES")))
     }
 
+    /** Ningún marcador español inconfundible en la salida EN. */
+    private fun assertNoSpanish(text: String) {
+        val markers = listOf(
+            "fricción", "amortiguación", "volante", "coche", "ajuste",
+            "por ciento", "grados", "aplicar", "aplicado", "verificado",
+            "lectura", "escritura", "conexión", "protección", "manos",
+            "curva", "pista", "juego", "perfil", "¿", "¡", "«",
+        )
+        for (m in markers) {
+            assertTrue("«$m» leaked into EN output: $text",
+                !text.contains(m, ignoreCase = true))
+        }
+    }
+
+    @Test fun symptomAdviceFullyEnglish() {
+        val phrases = listOf(
+            "it won't turn under braking",
+            "the rear steps out on exit",
+            "lots of understeer mid corner",
+            "oversteer on entry",
+            "the wheel is too heavy",
+            "the wheel is too light",
+            "vague in the centre",
+            "no detail",
+            "clipping",
+            "wheel kicks",
+            "bumps throw me around",
+            "loses traction",
+            "too nervous",
+        )
+        for (phrase in phrases) {
+            val advice = SymptomCopilot.analyze(phrase, en)
+            assertNotNull("no advice for «$phrase»", advice)
+            assertNoSpanish(advice!!.diagnosis)
+            assertNoSpanish(advice.gameSetupHint)
+            assertNoSpanish(advice.spokenSummary)
+        }
+        assertEquals("damping +5, friction -5",
+            SymptomCopilot.describeDeltas(
+                mapOf("damperPercent" to 5, "frictionPercent" to -5), en))
+    }
+
+    @Test fun naturalPlanAndVetoFullyEnglish() {
+        val advice = SymptomCopilot.analyze("the rear steps out on exit", en)!!
+        val history = listOf(PastTrial(
+            symptom = advice.symptom.name,
+            deltas = advice.baseDeltas,
+            feedback = SymptomFeedback.PEOR,
+        ))
+        val plan = NaturalCopilot.planFor(advice, history, en)
+        assertNoSpanish(plan.explanation)
+        plan.vetoed.forEach { assertNoSpanish(it) }
+        plan.steps.forEach { assertNoSpanish(it.instruction) }
+        val understood = NaturalCopilot.understand(
+            "the rear steps out on exit and it understeers on entry",
+            history, en,
+        )!!
+        assertNoSpanish(understood.advice!!.diagnosis)
+        assertNoSpanish(understood.advice.gameSetupHint)
+        assertNoSpanish(understood.advice.spokenSummary)
+    }
+
+    @Test fun fromSpanishCoversSafetyBleAndConfirmations() {
+        val samples = listOf(
+            "Listo para aplicar: Fricción mecánica de 15 a 40 por ciento. " +
+                "Se verificará leyendo el R3; sin lectura que coincida no se da por aplicado.",
+            "¿Seguro? Fricción mecánica a 40 por ciento. Di sí o no.",
+            "Se cambian 7 parámetros a la vez.",
+            "«gameFfbPercent» = 150 fuera de rango (0–100); no se recorta en silencio.",
+            "La verificación por lectura no coincide. El rollback de «damperPercent» no se pudo verificar.",
+            "Se perdió la conexión con el Moza R3 (timeout de conexión). " +
+                "Comprueba que la app oficial esté cerrada y que la base esté encendida y cerca.",
+            "Sin conexión Bluetooth con el R3.",
+            "cmd 11: crudo 9, hipótesis Road Sensitivity, esperado 9 (×1) o 90 (×10). " +
+                "Coincide con lo esperado (no confirma solo).",
+            "Perfil de Ferrari 296 GT3 (Competizione): 9 ajustes.",
+            "Conectado · Solo lectura",
+            "Último error: No te he entendido. Toca el micrófono e inténtalo " +
+                "de nuevo, por ejemplo: «más duro». (código 7)",
+        )
+        for (sample in samples) assertNoSpanish(EnglishVoice.fromSpanish(sample))
+        assertTrue(EnglishVoice.fromSpanish(samples[0])
+            .contains("Mechanical friction from 15 to 40 percent"))
+        assertTrue(EnglishVoice.fromSpanish(samples[8])
+            .contains("Ferrari 296 GT3 profile (Competizione): 9 settings"))
+    }
+
+    @Test fun englishTextIsNotRetranslated() {
+        // Frases EN nativas que vuelven a pasar por loc()/speak().
+        val enTexts = listOf(
+            "Ready: Porsche 992 GT3 R in Competizione. Shall we go out?",
+            "Hi. Which car are we taking today?",
+            "Stiffer: force at 80 percent. Try it.",
+            "Likely understeer on entry: as you brake and turn, the front " +
+                "won't bite and the car goes straight on.",
+            "Say “yes” or “apply it”, or “no” to leave it as it is.",
+        )
+        for (text in enTexts) assertEquals(text, EnglishVoice.fromSpanish(text))
+    }
+
     @Test fun spanishUntouched() {
         val a = ParameterVoiceParser.parse("fricción al quince")
         assertTrue(a is ParameterVoiceResult.ListoParaAplicar)

@@ -72,8 +72,8 @@ fun CarThumbnail(
 ) {
     val context = LocalContext.current
     val profileKey = profileId?.replace(':', '_')
-    val description = "Foto de $carName" +
-        (if (classCategory.isNotBlank()) ", clase $classCategory" else "") +
+    val description = t("Foto de") + " $carName" +
+        (if (classCategory.isNotBlank()) ", " + t("clase") + " " + t(classCategory) else "") +
         (if (game.isNotBlank()) ", $game" else "")
 
     val bitmap by produceState<ImageBitmap?>(

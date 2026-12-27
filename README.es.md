@@ -2,13 +2,13 @@
 
 # Moza R3 Copilot
 
-¡Hola! Soy Alberto 🙂 Hice esta app para el Moza R3 en Xbox, para poder ajustarlo a mi manera, con perfiles para cada coche y un copiloto por voz que entienda cómo se comporta el coche en pista. La comparto gratis por si a alguien más le sirve.
+¡Hola! Soy Alberto 🙂 Hice esta app para el Moza R3 en Xbox, para poder ajustarlo a mi manera, con perfiles para cada coche y un copiloto por voz que entienda cómo se comporta el coche en pista. Así que me hice esta app y la comparto gratis por si a alguien más le sirve.
 
 Todavía tiene cosas por pulir, pero me hace mucha ilusión compartirla. Si la probáis, me encantaría que me comentarais qué os parece: qué cambios os gustaría ver, qué echáis en falta y qué mejoraríais, en [**Issues**](https://github.com/rasaloba/moza-r3-copilot/issues), en español o en inglés. ¡Gracias por pasaros!
 
 ## ⬇️ Descargar la APK
 
-Puedes descargar la versión actual (v1.2) lista para instalar en Android desde **[Releases](https://github.com/rasaloba/moza-r3-copilot/releases/latest)**. Es una APK de depuración, no de Play Store, así que Android te pedirá permitir la instalación desde el navegador. Úsala bajo tu responsabilidad y lee antes el aviso de seguridad de más abajo.
+Puedes descargar la versión actual (v1.3) lista para instalar en Android desde **[Releases](https://github.com/rasaloba/moza-r3-copilot/releases/latest)**. Es una APK de depuración, no de Play Store, así que Android te pedirá permitir la instalación desde el navegador. Úsala bajo tu responsabilidad y lee antes el aviso de seguridad de más abajo.
 
 App Android **no oficial** para ajustar una base **MOZA R3** por Bluetooth LE y cargar perfiles realistas por coche de **Assetto Corsa** y **Assetto Corsa Competizione** (232 coches), con control manual y copiloto por voz en español o inglés.
 
@@ -41,7 +41,11 @@ Es hardware de force feedback: úsala con el volante quieto, sin partida activa 
 
 ## Estado
 
-v1.2 probada en el Moza R3 en Xbox (aro ESX, pedales SR-P Lite + Performance Kit); no probada en otras bases Moza, y los perfiles por coche están escalados para el R3. 314 tests unitarios.
+v1.3 probada en el Moza R3 en Xbox (aro ESX, pedales SR-P Lite + Performance Kit). 321 tests unitarios. Aún no probada en otras bases Moza; los perfiles por coche están escalados para el R3, úsala bajo tu responsabilidad.
+
+### Novedades v1.3 — inglés completo
+
+- Probé la v1.2 en inglés y quedaban muchos restos en español. Esta versión lo arregla en serio: auditoría completa de todo el texto visible, diccionarios de 1028 a 1536 claves, las 232 descripciones de coches en inglés y cinco revisiones hasta que la última salió limpia.
 
 ### Novedades v1.2 — English / Español
 

@@ -50,13 +50,35 @@ enum class ConnectionState {
             DISCONNECTING -> "Desconectando…"
             ERROR -> "Error de conexión"
         }
+
+    /** English twin of [displayNameEs] for English mode (v1.2). */
+    val displayNameEn: String
+        get() = when (this) {
+            IDLE -> "Not connected"
+            SCANNING -> "Searching for your Moza R3…"
+            CONNECTING -> "Connecting…"
+            DISCOVERING -> "Reading services…"
+            ENABLING_NOTIFY -> "Enabling notifications…"
+            REQUESTING_MTU -> "Negotiating frame size…"
+            READY -> "Connected"
+            RECONNECTING -> "Reconnecting…"
+            DISCONNECTING -> "Disconnecting…"
+            ERROR -> "Connection error"
+        }
 }
 
 /** Juego en el que está Alberto; UNKNOWN hasta que lo diga o cargue un perfil. */
 enum class GameContext(val displayNameEs: String) {
     UNKNOWN("Sin juego fijado"),
     ASSETTO_CORSA("Assetto Corsa"),
-    ASSETTO_CORSA_COMPETIZIONE("Assetto Corsa Competizione"),
+    ASSETTO_CORSA_COMPETIZIONE("Assetto Corsa Competizione");
+
+    val displayNameEn: String
+        get() = when (this) {
+            UNKNOWN -> "No game set"
+            ASSETTO_CORSA -> "Assetto Corsa"
+            ASSETTO_CORSA_COMPETIZIONE -> "Assetto Corsa Competizione"
+        }
 }
 
 /** De dónde viene el perfil activo. */
@@ -104,6 +126,15 @@ data class AppStateSnapshot(
         get() = connection.displayNameEs +
             if (connection.isReady) {
                 if (writesValidated) " · Escritura validada" else " · Solo lectura"
+            } else {
+                ""
+            }
+
+    /** English twin of [statusLineEs] for English mode (v1.2). */
+    val statusLineEn: String
+        get() = connection.displayNameEn +
+            if (connection.isReady) {
+                if (writesValidated) " · Writes validated" else " · Read-only"
             } else {
                 ""
             }
