@@ -46,7 +46,7 @@ v1.2 probada en un R3 de Xbox (aro ESX, pedales SR-P Lite + Performance Kit). 31
 ### Novedades v1.2 — English / Español
 
 - Selector de idioma en Ajustes que cambia en caliente **toda la app y el sistema de voz**: interfaz, reconocimiento, respuestas habladas, comandos, síntomas, confirmaciones y descripciones de coches. Por defecto, español.
-- Prueba rápida en inglés: cambia a English en Ajustes y dile al copiloto "it won't turn under braking".
+- Prueba rápida en inglés: cambia a English en Ajustes y dile al copiloto "it won't turn under braking". Si te ha entendido, debe responder con un diagnóstico de subviraje a la entrada y proponer un cambio pequeño (fricción -5 y amortiguación -5), pidiéndote decir «apply it» antes de tocar nada. Y en español igual: dile «se me va al final de las curvas» y debe diagnosticar sobreviraje a la salida y proponer amortiguación +5 y fricción -5, esperando tu «aplícalo». Si pide repetir o habla de otra cosa, es fallo de reconocimiento de voz, no de la lógica de síntomas.
 
 ### Novedades v1.1
 

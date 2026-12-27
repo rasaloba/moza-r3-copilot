@@ -46,7 +46,7 @@ v1.2 tested on an Xbox R3 (ESX rim, SR-P Lite pedals + Performance Kit). 314 uni
 ### What's new in v1.2 — English / Español
 
 - Language switch in Settings that changes **the whole app and the voice system** on the fly: interface, speech recognition, spoken replies, commands, symptoms, confirmations and car descriptions. Spanish by default.
-- Quick English test: switch to English in Settings and tell the copilot "it won't turn under braking".
+- Quick English test: switch to English in Settings and tell the copilot "it won't turn under braking". If it understood you, it should answer with an entry-understeer diagnosis and propose one small change (friction -5 and damping -5), asking you to say "apply it" before changing anything. If instead it asks you to repeat or talks about something else, that is a voice-recognition miss, not the symptom logic.
 
 ### What's new in v1.1
 
