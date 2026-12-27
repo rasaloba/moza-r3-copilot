@@ -2,7 +2,7 @@
 
 # Moza R3 Copilot
 
-¡Hola! Soy Alberto 🙂 Juego en Xbox con un Moza R3 y me apetecía poder ajustar el volante a mi manera, con perfiles para cada coche y un copiloto por voz que entienda cómo se comporta el coche en pista. Así que me hice esta app y la comparto gratis por si a alguien más le sirve.
+¡Hola! Soy Alberto 🙂 Hice esta app para el Moza R3 en Xbox, para poder ajustarlo a mi manera, con perfiles para cada coche y un copiloto por voz que entienda cómo se comporta el coche en pista. La comparto gratis por si a alguien más le sirve.
 
 Todavía tiene cosas por pulir, pero me hace mucha ilusión compartirla. Si la probáis, me encantaría que me comentarais qué os parece: qué cambios os gustaría ver, qué echáis en falta y qué mejoraríais, en [**Issues**](https://github.com/rasaloba/moza-r3-copilot/issues), en español o en inglés. ¡Gracias por pasaros!
 
@@ -41,7 +41,7 @@ Es hardware de force feedback: úsala con el volante quieto, sin partida activa 
 
 ## Estado
 
-v1.2 probada en un R3 de Xbox (aro ESX, pedales SR-P Lite + Performance Kit). 314 tests unitarios.
+v1.2 probada en el Moza R3 en Xbox (aro ESX, pedales SR-P Lite + Performance Kit); no probada en otras bases Moza, y los perfiles por coche están escalados para el R3. 314 tests unitarios.
 
 ### Novedades v1.2 — English / Español
 
