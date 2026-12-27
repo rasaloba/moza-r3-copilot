@@ -46,6 +46,8 @@ class SpeechController(
     private val gameContextProvider: () -> CarGame? = { null },
     /** Pruebas pasadas del coche activo, para vetar lo que ya falló (B10). */
     private val symptomHistoryProvider: () -> List<PastTrial> = { emptyList() },
+    /** Idioma efectivo de voz/UI (español por defecto, inglés opcional). */
+    private val languageProvider: () -> VoiceLanguage = { VoiceLanguage.ES },
     private val listener: Listener,
 ) {
 
@@ -183,6 +185,7 @@ class SpeechController(
     companion object {
         const val REQUEST_CODE_MICROFONO = 4104
         val LOCALE_ES: Locale = Locale.forLanguageTag("es-ES")
+        val LOCALE_EN: Locale = Locale.US
     }
 
     /** Mutable: el ajuste «Respuestas habladas» puede cambiar en sesión. */
@@ -208,6 +211,13 @@ class SpeechController(
 
     /** En llamada los errores los gestiona la máquina de llamada. */
     var modoLlamada: Boolean = false
+
+    fun language(): VoiceLanguage = languageProvider()
+    fun locale(): Locale = if (language() == VoiceLanguage.EN) LOCALE_EN else LOCALE_ES
+    private fun localeTag(): String = if (language() == VoiceLanguage.EN) "en-US" else "es-ES"
+    /** Localiza un texto español del copiloto al idioma elegido. */
+    fun localize(texto: String): String =
+        if (language() == VoiceLanguage.EN) EnglishVoice.fromSpanish(texto) else texto
 
     fun diagnosticoActual(): VoiceDiagnostics = diagnostico.copy(
         permisoConcedido = tienePermisoMicrofono(),
@@ -418,11 +428,11 @@ class SpeechController(
                 RecognizerIntent.EXTRA_LANGUAGE_MODEL,
                 RecognizerIntent.LANGUAGE_MODEL_FREE_FORM,
             )
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-ES")
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "es-ES")
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, localeTag())
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, localeTag())
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, config.maxResultados)
-            putExtra(RecognizerIntent.EXTRA_PROMPT, "Di un comando para tu R3")
+            putExtra(RecognizerIntent.EXTRA_PROMPT, if (language() == VoiceLanguage.EN) "Say a command for your R3" else "Di un comando para tu R3")
         }
 
     /** Termina la escucha y procesa lo oído hasta ahora, si hay algo. */
@@ -495,8 +505,8 @@ class SpeechController(
                 RecognizerIntent.EXTRA_LANGUAGE_MODEL,
                 RecognizerIntent.LANGUAGE_MODEL_FREE_FORM,
             )
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-ES")
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "es-ES")
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, localeTag())
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, localeTag())
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, config.maxResultados)
             putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, config.preferirOffline)
@@ -617,7 +627,7 @@ class SpeechController(
             is Expectation.Confirmacion -> {
                 clearExpectation()
                 return SpeechOutcome.Confirmacion(
-                    respuesta = ParameterVoiceParser.parseConfirmation(principal),
+                    respuesta = ParameterVoiceParser.parseConfirmation(principal, language()),
                     textoEscuchado = principal,
                     confianza = confianzaPrincipal,
                 )
@@ -625,7 +635,7 @@ class SpeechController(
             is Expectation.OpcionesParametro -> {
                 clearExpectation()
                 return SpeechOutcome.OpcionParametro(
-                    opcion = ParameterVoiceParser.resolverOpcion(principal, esperado.opciones),
+                    opcion = ParameterVoiceParser.resolverOpcion(if (language() == VoiceLanguage.EN) EnglishVoice.toSpanish(principal) else principal, esperado.opciones),
                     textoEscuchado = principal,
                     confianza = confianzaPrincipal,
                 )
@@ -634,7 +644,7 @@ class SpeechController(
                 clearExpectation()
                 return SpeechOutcome.CocheDesambiguado(
                     coche = CarVoiceResolver.resolveDisambiguationAnswer(
-                        principal, esperado.opciones
+                        principal, esperado.opciones, language = language(),
                     ),
                     textoEscuchado = principal,
                     confianza = confianzaPrincipal,
@@ -655,7 +665,7 @@ class SpeechController(
             // Copiloto natural (B10): extrae la intención de conducción
             // de habla larga con ruido (una receta y, en medio, un
             // síntoma), con memoria de lo que ya no funcionó.
-            NaturalCopilot.understand(texto, symptomHistoryProvider())
+            NaturalCopilot.understand(texto, symptomHistoryProvider(), language())
                 ?.let { entendido ->
                     entendido.advice?.let { consejo ->
                         return SpeechOutcome.Sintoma(
@@ -669,11 +679,11 @@ class SpeechController(
             val contexto = parseContextProvider().copy(
                 confianzaAsr = confianza ?: 1.0,
             )
-            var resultadoParametros = ParameterVoiceParser.parse(texto, contexto)
+            var resultadoParametros = ParameterVoiceParser.parse(texto, contexto, language())
             if (resultadoParametros is ParameterVoiceResult.NoEntendido) {
                 // Comando enterrado entre ruido: prueba los tramos de
                 // conducción extraídos de la frase larga (B10).
-                for (tramo in NaturalCopilot.drivingSegments(texto)) {
+                for (tramo in NaturalCopilot.drivingSegments(if (language() == VoiceLanguage.EN) EnglishVoice.toSpanish(texto) else texto)) {
                     val parcial = ParameterVoiceParser.parse(tramo, contexto)
                     if (parcial !is ParameterVoiceResult.NoEntendido) {
                         resultadoParametros = parcial
@@ -686,7 +696,7 @@ class SpeechController(
             }
             if (catalogo.isNotEmpty()) {
                 val resultadoCoche = CarVoiceResolver.resolve(
-                    texto, catalogo, gameContextProvider()
+                    texto, catalogo, gameContextProvider(), language(),
                 )
                 if (resultadoCoche !is CarVoiceResult.NotFound) {
                     return SpeechOutcome.Coche(resultadoCoche, texto, confianza)
@@ -706,7 +716,8 @@ class SpeechController(
     // ------------------------------------------------------------ TTS
 
     /** Lee un texto en español de España (confirmaciones, preguntas). */
-    fun speak(texto: String, forzar: Boolean = false) {
+    fun speak(textoOriginal: String, forzar: Boolean = false) {
+        val texto = localize(textoOriginal)
         // El ajuste «Respuestas habladas» manda, salvo en modo llamada:
         // ahí Alberto pidió explícitamente escuchar y responder por voz.
         if (texto.isBlank() || destruido || (!config.hablarRespuestas && !forzar)) return
@@ -761,7 +772,7 @@ class SpeechController(
                     )
                     return@runOnMain
                 }
-                when (motor.setLanguage(LOCALE_ES)) {
+                when (motor.setLanguage(locale())) {
                     TextToSpeech.LANG_MISSING_DATA,
                     TextToSpeech.LANG_NOT_SUPPORTED -> {
                         ttsFallo = true
@@ -769,7 +780,7 @@ class SpeechController(
                         emitirError(
                             SpeechError(
                                 codigo = TextToSpeech.LANG_NOT_SUPPORTED,
-                                mensajeEs = "Falta la voz en español en este móvil; " +
+                                mensajeEs = "Falta la voz en el idioma elegido en este móvil; " +
                                     "te respondo en pantalla.",
                                 reintentable = false,
                             )
@@ -791,6 +802,7 @@ class SpeechController(
     }
 
     private fun decir(motor: TextToSpeech, texto: String) {
+        motor.setLanguage(locale())
         val id = "mozarr3-${utteranceSeq++}"
         val resultado = motor.speak(texto, TextToSpeech.QUEUE_ADD, null, id)
         if (resultado == TextToSpeech.SUCCESS) {
@@ -917,7 +929,8 @@ class SpeechController(
             reintentable = true,
         )
 
-    private fun emitirError(error: SpeechError) {
+    private fun emitirError(errorOriginal: SpeechError) {
+        val error = errorOriginal.copy(mensajeEs = localize(errorOriginal.mensajeEs))
         actualizarDiagnostico {
             it.copy(ultimoErrorCodigo = error.codigo, ultimoErrorEs = error.mensajeEs)
         }
@@ -928,7 +941,7 @@ class SpeechController(
                 if (error.codigo == SpeechRecognizer.ERROR_NO_MATCH ||
                     error.codigo == SpeechRecognizer.ERROR_SPEECH_TIMEOUT
                 ) {
-                    CopilotPhrases.notUnderstood(varianteVoz++)
+                    CopilotPhrases.notUnderstood(varianteVoz++, language())
                 } else {
                     error.mensajeEs
                 },

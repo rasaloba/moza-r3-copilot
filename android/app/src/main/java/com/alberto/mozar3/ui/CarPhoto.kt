@@ -1,5 +1,7 @@
 package com.alberto.mozar3.ui
 
+import com.alberto.mozar3.ui.strings.t
+
 /**
  * Mapeo perfil → foto fotorrealista de estudio (assets `carphotos/`).
  *

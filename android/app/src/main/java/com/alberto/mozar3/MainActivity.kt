@@ -177,6 +177,11 @@ import com.alberto.mozar3.voice.VoiceApplyIntent
 import com.alberto.mozar3.voice.VoiceApplyPlan
 import com.alberto.mozar3.voice.VoiceCarProfileTarget
 import com.alberto.mozar3.voice.VoiceParseContext
+import com.alberto.mozar3.voice.EnglishVoice
+import com.alberto.mozar3.voice.VoiceLanguage
+import com.alberto.mozar3.voice.VoiceLanguageSetting
+import com.alberto.mozar3.ui.strings.UiLanguage
+import com.alberto.mozar3.ui.strings.t
 import java.io.File
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -211,6 +216,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val prefs = remember { getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
             var settings by remember { mutableStateOf(loadSettings(prefs)) }
+            UiLanguage.current = settings.languageSetting.resolve()
             val darkTheme = when (settings.themeMode) {
                 SettingsThemeMode.System -> isSystemInDarkTheme()
                 SettingsThemeMode.Light -> false
@@ -257,6 +263,10 @@ private fun loadSettings(prefs: android.content.SharedPreferences): SettingsUiSt
         saveScope = enumOrDefault(
             prefs.getString("save_scope", null), SettingsSaveScope.AskEachTime,
         ),
+        languageSetting = enumOrDefault(
+            prefs.getString("language_setting", null),
+            VoiceLanguageSetting.SPANISH,
+        ),
     )
 
 private fun saveSettings(
@@ -269,6 +279,7 @@ private fun saveSettings(
         .putBoolean("spoken_responses", settings.spokenResponses)
         .putString("harder_margin", settings.harderMargin.name)
         .putString("save_scope", settings.saveScope.name)
+        .putString("language_setting", settings.languageSetting.name)
         .apply()
 }
 
@@ -549,10 +560,18 @@ fun MozaR3App(
     fun siguienteVariante(): Int = varianteVoz[0]++
     /** Espejo vivo del ajuste de respuestas habladas (settings se captura). */
     var respuestasHabladas by remember { mutableStateOf(settings.spokenResponses) }
+    /** Idioma efectivo vivo (UI + voz), espejo del ajuste persistido. */
+    var idioma by remember { mutableStateOf(settings.languageSetting.resolve()) }
+    LaunchedEffect(settings.languageSetting) {
+        idioma = settings.languageSetting.resolve()
+        UiLanguage.current = idioma
+    }
+    fun loc(texto: String): String =
+        if (idioma == VoiceLanguage.EN) t(texto) else texto
 
     // --- Voz ---
     var modeloVoz by remember {
-        mutableStateOf(VoiceUiModel(message = CopilotPhrases.greeting(0)))
+        mutableStateOf(VoiceUiModel(message = CopilotPhrases.greeting(0, idioma)))
     }
     var pendingCarOptions by remember { mutableStateOf<List<CarVoiceEntry>>(emptyList()) }
     var pendingParamOptions by remember { mutableStateOf<List<VoiceOption>>(emptyList()) }
@@ -1068,7 +1087,8 @@ fun MozaR3App(
     }
 
     /** Habla si el ajuste está activado; en llamada siempre por voz. */
-    fun hablar(texto: String) {
+    fun hablar(textoOriginal: String) {
+        val texto = loc(textoOriginal)
         if (texto.isBlank()) return
         if (callState.enLlamada) {
             // Siempre HABLANDO al decir algo en llamada, venga de la
@@ -1173,16 +1193,18 @@ fun MozaR3App(
         estado: VoiceUiState = VoiceUiState.Done,
         hablado: String = mensaje,
     ) {
+        val mensajeLoc = loc(mensaje)
+        val habladoLoc = if (hablado == mensaje) mensajeLoc else loc(hablado)
         modeloVoz = voiceModelBase().copy(
             state = estado,
             transcript = texto,
-            message = mensaje,
+            message = mensajeLoc,
         )
         if (callState.enLlamada) {
-            if (hablado.isNotBlank()) {
-                registrarTurno(false, hablado)
+            if (habladoLoc.isNotBlank()) {
+                registrarTurno(false, habladoLoc)
                 eventoLlamada(CallEvent.Respondiendo)
-                hablar(hablado)
+                hablar(habladoLoc)
                 vigilarLlamada(15_000)
             } else {
                 // Proceso async en marcha (aplicar/verificar): seguir
@@ -1191,7 +1213,7 @@ fun MozaR3App(
                 vigilarLlamada(25_000)
             }
         } else {
-            hablar(hablado)
+            hablar(habladoLoc)
         }
     }
 
@@ -1209,9 +1231,9 @@ fun MozaR3App(
                 texto,
                 consejo.diagnosis + "\n" + consejo.gameSetupHint +
                     "\nSin conexión con tu R3 no aplico el ajuste de la base " +
-                    "(${SymptomCopilot.describeDeltas(consejo.baseDeltas)}). " +
+                    "(${SymptomCopilot.describeDeltas(consejo.baseDeltas, idioma)}). " +
                     "Conéctalo y repítemelo.",
-                hablado = CopilotPhrases.disconnected(siguienteVariante()),
+                hablado = CopilotPhrases.disconnected(siguienteVariante(), idioma),
             )
             return
         }
@@ -1219,7 +1241,7 @@ fun MozaR3App(
             texto,
             consejo.diagnosis + "\n" + consejo.gameSetupHint +
                 "\nLeo tu ajuste actual y aplico: " +
-                SymptomCopilot.describeDeltas(consejo.baseDeltas) + ".",
+                SymptomCopilot.describeDeltas(consejo.baseDeltas, idioma) + ".",
             estado = VoiceUiState.Processing,
             hablado = consejo.spokenSummary,
         )
@@ -1249,7 +1271,7 @@ fun MozaR3App(
                 mostrarVoz(
                     texto,
                     "Ya estás en el límite seguro de ese ajuste " +
-                        "(${SymptomCopilot.describeDeltas(consejo.baseDeltas)} " +
+                        "(${SymptomCopilot.describeDeltas(consejo.baseDeltas, idioma)} " +
                         "no cabe); no he cambiado nada. " + consejo.gameSetupHint,
                 )
                 return@launch
@@ -1270,7 +1292,7 @@ fun MozaR3App(
                                 carMemoryStore.recordAdvice(
                                     carId = carId,
                                     symptom = consejo.symptom.name,
-                                    what = SymptomCopilot.describeDeltas(deltasReales),
+                                    what = SymptomCopilot.describeDeltas(deltasReales, idioma),
                                     why = "Consejo del copiloto: " +
                                         nombreSintomaEs(consejo.symptom.name)
                                             .lowercase(),
@@ -1297,10 +1319,10 @@ fun MozaR3App(
                         mostrarVoz(
                             texto,
                             "Aplicado y verificado: " +
-                                SymptomCopilot.describeDeltas(deltasReales) +
+                                SymptomCopilot.describeDeltas(deltasReales, idioma) +
                                 ".\n" + consejo.gameSetupHint + "\n" + donde,
                             hablado = "Hecho: " +
-                                SymptomCopilot.describeDeltas(deltasReales) +
+                                SymptomCopilot.describeDeltas(deltasReales, idioma) +
                                 ". Pruébalo y dime si funcionó.",
                         )
                     }
@@ -1342,7 +1364,7 @@ fun MozaR3App(
             )
             return
         }
-        val propuesta = SymptomCopilot.describeDeltas(consejo.baseDeltas)
+        val propuesta = SymptomCopilot.describeDeltas(consejo.baseDeltas, idioma)
         val pantalla = consejo.diagnosis + "\n" + consejo.gameSetupHint +
             "\nPrueba 1 (un solo cambio): $propuesta."
         if (consejo.needsConfirmation) {
@@ -1557,7 +1579,7 @@ fun MozaR3App(
                 hablar(
                     CopilotPhrases.askWhichCar(
                         intent.opciones.map { it.spokenConfirmationEs },
-                        siguienteVariante(),
+                        siguienteVariante(), idioma,
                     ),
                 )
             }
@@ -1618,7 +1640,7 @@ fun MozaR3App(
                                     unico.valorTexto
                                         ?: unico.valorUi?.let { "$it" }
                                         ?: "como pediste",
-                                    siguienteVariante(),
+                                    siguienteVariante(), idioma,
                                 )
                             } else {
                                 mensajeResultado(result)
@@ -1638,7 +1660,7 @@ fun MozaR3App(
                         texto,
                         intent.mensaje + if (memoria.isNotEmpty()) {
                             " Incluye tus ajustes guardados: " +
-                                SymptomCopilot.describeDeltas(memoria) + "."
+                                SymptomCopilot.describeDeltas(memoria, idioma) + "."
                         } else {
                             ""
                         },
@@ -1679,7 +1701,7 @@ fun MozaR3App(
                                     } else {
                                         "Assetto Corsa"
                                     },
-                                    siguienteVariante(),
+                                    siguienteVariante(), idioma,
                                 )
                             } else {
                                 mensajeResultado(result)
@@ -1723,11 +1745,11 @@ fun MozaR3App(
                             hablado = if (ok) {
                                 if (intent.deltaPuntos >= 0) {
                                     CopilotPhrases.harder(
-                                        intent.ffbObjetivoUi, siguienteVariante(),
+                                        intent.ffbObjetivoUi, siguienteVariante(), idioma,
                                     )
                                 } else {
                                     CopilotPhrases.softer(
-                                        intent.ffbObjetivoUi, siguienteVariante(),
+                                        intent.ffbObjetivoUi, siguienteVariante(), idioma,
                                     )
                                 }
                             } else {
@@ -1748,7 +1770,7 @@ fun MozaR3App(
                             hablado = if (result is ApplyResult.Applied ||
                                 result is ApplyResult.AlreadyApplied
                             ) {
-                                CopilotPhrases.undone(siguienteVariante())
+                                CopilotPhrases.undone(siguienteVariante(), idioma)
                             } else {
                                 mensajeResultado(result)
                             },
@@ -1777,7 +1799,7 @@ fun MozaR3App(
                         } else {
                             CopilotPhrases.currentSetup(
                                 resumen.joinToString(", "),
-                                siguienteVariante(),
+                                siguienteVariante(), idioma,
                             )
                         },
                     )
@@ -1787,7 +1809,7 @@ fun MozaR3App(
                 texto,
                 intent.mensaje,
                 estado = VoiceUiState.NotUnderstood,
-                hablado = CopilotPhrases.notUnderstood(siguienteVariante()),
+                hablado = CopilotPhrases.notUnderstood(siguienteVariante(), idioma),
             )
             is VoiceApplyIntent.PendienteSinConexion -> {
                 // Sin volante no se corta la conversación: el comando
@@ -1798,7 +1820,7 @@ fun MozaR3App(
                     intent.mensaje +
                         "\nLo dejo pendiente: cuando conectes el volante " +
                         "te lo ofrezco. Seguimos hablando, te escucho.",
-                    hablado = CopilotPhrases.disconnected(siguienteVariante()) +
+                    hablado = CopilotPhrases.disconnected(siguienteVariante(), idioma) +
                         " Lo dejo pendiente y seguimos hablando.",
                 )
             }
@@ -1834,6 +1856,7 @@ fun MozaR3App(
             },
             carCatalogProvider = { assets?.voiceEntries ?: emptyList() },
             gameContextProvider = { juegoContexto },
+            languageProvider = { idioma },
             symptomHistoryProvider = {
                 val carId = activeCarId
                 if (carId == null) {
@@ -1894,7 +1917,7 @@ fun MozaR3App(
                         if (callState.enLlamada) {
                             registrarTurno(true, outcome.textoEscuchado)
                             if (CopilotCallMachine.esFraseDeColgar(
-                                    outcome.textoEscuchado
+                                    outcome.textoEscuchado, idioma
                                 )
                             ) {
                                 eventoLlamada(
@@ -1998,7 +2021,7 @@ fun MozaR3App(
                                                     .NeedsConfirmation,
                                                 hablado = CopilotPhrases.askConfirm(
                                                     "aplicar el ajuste propuesto",
-                                                    siguienteVariante(),
+                                                    siguienteVariante(), idioma,
                                                 ),
                                             )
                                         }
@@ -2480,7 +2503,7 @@ fun MozaR3App(
             Context.CLIPBOARD_SERVICE,
         ) as? ClipboardManager
         clipboard?.setPrimaryClip(
-            ClipData.newPlainText("Log RX BLE Moza R3", textoLogRxSaneado()),
+            ClipData.newPlainText(t("Log RX BLE Moza R3"), textoLogRxSaneado()),
         )
         addLog("Log RX copiado (${rxLog.size} líneas).")
     }
@@ -2648,7 +2671,7 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = {
                     confirmRequest = null
                     applyGate.confirmationDeferred?.complete(true)
                     applyGate.confirmationDeferred = null
-                }) { Text("Aplicar") }
+                }) { Text(t("Aplicar")) }
             },
             dismissButton = {
                 TextButton(
@@ -2656,7 +2679,7 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = {
                     confirmRequest = null
                     applyGate.confirmationDeferred?.complete(false)
                     applyGate.confirmationDeferred = null
-                }) { Text("Cancelar") }
+                }) { Text(t("Cancelar")) }
             },
         )
     }
@@ -2667,13 +2690,13 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = {
             ModalDrawerSheet {
               Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(
-                    text = "Moza R3 de Alberto",
+                    text = t("Moza R3 de Alberto"),
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.padding(20.dp),
                 )
                 Pantalla.entries.forEach { pantalla ->
                     NavigationDrawerItem(
-                        label = { Text(pantalla.titulo) },
+                        label = { Text(t(pantalla.titulo)) },
                         icon = { Icon(imageVector = pantalla.icono, contentDescription = null) },
                         selected = pantalla.ruta == rutaActual,
                         onClick = {
@@ -2693,12 +2716,12 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = {
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = { Text(pantallaActual.titulo) },
+                    title = { Text(t(pantallaActual.titulo)) },
                     navigationIcon = {
                         IconButton(
                             onClick = { scope.launch { drawerState.open() } },
                             modifier = Modifier.semantics {
-                                contentDescription = "Abrir menú de secciones"
+                                contentDescription = t("Abrir menú de secciones")
                             },
                         ) {
                             Icon(Icons.Filled.Menu, contentDescription = null)
@@ -3529,7 +3552,7 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = {
                                 Context.CLIPBOARD_SERVICE,
                             ) as? ClipboardManager
                             clipboard?.setPrimaryClip(
-                                ClipData.newPlainText("Registro Moza R3 saneado", texto),
+                                ClipData.newPlainText(t("Registro Moza R3 saneado"), texto),
                             )
                             addLog("Registro saneado copiado.")
                         },
@@ -3561,6 +3584,9 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = {
                         },
                         onSaveScopeChange = {
                             onSettingsChange(settings.copy(saveScope = it))
+                        },
+                        onLanguageSettingChange = {
+                            onSettingsChange(settings.copy(languageSetting = it))
                         },
                         onExportSanitizedLog = { compartirLogSaneado() },
                     )
@@ -3640,7 +3666,7 @@ private fun EstadoBanner(texto: String) {
         ),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(text = texto, style = MaterialTheme.typography.bodyMedium)
+            Text(text = t(texto), style = MaterialTheme.typography.bodyMedium)
             Spacer(modifier = Modifier.height(2.dp))
         }
     }

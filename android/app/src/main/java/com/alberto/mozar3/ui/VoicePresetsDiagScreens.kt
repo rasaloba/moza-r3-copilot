@@ -1,5 +1,7 @@
 package com.alberto.mozar3.ui
 
+import com.alberto.mozar3.ui.strings.t
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -111,7 +113,7 @@ fun VoiceScreen(
     ) {
         item {
             Text(
-                "Voz",
+                t("Voz"),
                 style = MaterialTheme.typography.headlineMedium,
                 modifier = Modifier.semantics { heading() },
             )
@@ -128,14 +130,14 @@ fun VoiceScreen(
             if (!model.isConnected) {
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "Puedo preparar el comando, pero para aplicarlo primero hay que conectar y leer tu R3.",
+                    t("Puedo preparar el comando, pero para aplicarlo primero hay que conectar y leer tu R3."),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error
                 )
             } else if (model.readOnlyMode) {
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "Modo solo lectura: puedes consultar valores, pero la app no escribirá ajustes.",
+                    t("Modo solo lectura: puedes consultar valores, pero la app no escribirá ajustes."),
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
@@ -148,7 +150,7 @@ fun VoiceScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(
-                        "Llamada con el copiloto",
+                        t("Llamada con el copiloto"),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                     )
@@ -160,7 +162,7 @@ fun VoiceScreen(
                         },
                     )
                     if (model.callActive) {
-                        Text("Nivel de micrófono")
+                        Text(t("Nivel de micrófono"))
                         LinearProgressIndicator(
                             progress = { model.micLevel.coerceIn(0f, 1f) },
                             modifier = Modifier.fillMaxWidth(),
@@ -180,10 +182,10 @@ fun VoiceScreen(
                             onClick = onHangUp,
                             modifier = Modifier.fillMaxWidth()
                                 .heightIn(min = 64.dp),
-                        ) { Text("Colgar") }
+                        ) { Text(t("Colgar")) }
                     } else {
                         Text(
-                            "Escucha continua: hablas, te respondo por voz " +
+                            t("Escucha continua: hablas, te respondo por voz ") +
                                 "y sigo escuchando, como una llamada. " +
                                 "La pantalla se mantiene encendida.",
                             style = MaterialTheme.typography.bodyMedium,
@@ -192,7 +194,7 @@ fun VoiceScreen(
                             onClick = onStartCall,
                             modifier = Modifier.fillMaxWidth()
                                 .heightIn(min = 64.dp),
-                        ) { Text("Iniciar llamada") }
+                        ) { Text(t("Iniciar llamada")) }
                     }
                 }
             }
@@ -226,9 +228,9 @@ fun VoiceScreen(
                             fontWeight = FontWeight.SemiBold
                         )
                     }
-                    model.transcript?.let { Text("Has dicho: “$it”") }
-                    model.interpretation?.let { Text("He entendido: $it") }
-                    model.message?.let { Text(it) }
+                    model.transcript?.let { Text(t("Has dicho: “$it”")) }
+                    model.interpretation?.let { Text(t("He entendido: $it")) }
+                    model.message?.let { Text(t(it)) }
                 }
             }
         }
@@ -236,7 +238,7 @@ fun VoiceScreen(
         if (model.state == VoiceUiState.NeedsDisambiguation && model.options.isNotEmpty()) {
             item {
                 Text(
-                    "Di el número, el juego, el año o la clase. No voy a adivinar.",
+                    t("Di el número, el juego, el año o la clase. No voy a adivinar."),
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
@@ -246,12 +248,12 @@ fun VoiceScreen(
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
                         .semantics {
                             contentDescription =
-                                "Opción ${index + 1}: ${option.label}" +
+                                t("Opción ${index + 1}: ${option.label}") +
                                     (option.detail?.let { ", $it" } ?: "")
                         }.heightIn(min = 48.dp)
                 ) {
                     Text(
-                        "${index + 1}. ${option.label}" +
+                        t("${index + 1}. ${option.label}") +
                             (option.detail?.let { " ($it)" } ?: "")
                     )
                 }
@@ -264,27 +266,27 @@ fun VoiceScreen(
                     VoiceUiState.Idle, VoiceUiState.Done -> Button(
                         onClick = onStartListening,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
-                    ) { Text("Hablar") }
+                    ) { Text(t("Hablar")) }
 
                     VoiceUiState.Listening, VoiceUiState.Processing -> OutlinedButton(
                         onClick = onCancel,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
-                    ) { Text("Cancelar") }
+                    ) { Text(t("Cancelar")) }
 
                     VoiceUiState.NeedsConfirmation -> {
                         Button(
                             onClick = onConfirm,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
-                        ) { Text("Confirmar") }
+                        ) { Text(t("Confirmar")) }
                         Row(
                             Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             OutlinedButton(onClick = onCorrect, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                                Text("Corregir")
+                                Text(t("Corregir"))
                             }
                             OutlinedButton(onClick = onCancel, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                                Text("Cancelar")
+                                Text(t("Cancelar"))
                             }
                         }
                     }
@@ -292,19 +294,19 @@ fun VoiceScreen(
                     VoiceUiState.NeedsDisambiguation -> OutlinedButton(
                         onClick = onCancel,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
-                    ) { Text("Cancelar. No he cambiado nada") }
+                    ) { Text(t("Cancelar. No he cambiado nada")) }
 
                     VoiceUiState.NotUnderstood, VoiceUiState.Error -> {
                         Button(
                             onClick = onRetry,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
-                        ) { Text("Intentarlo de nuevo") }
+                        ) { Text(t("Intentarlo de nuevo")) }
                         OutlinedButton(
                             onClick = onSystemDictation,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                        ) { Text("Probar dictado del sistema") }
+                        ) { Text(t("Probar dictado del sistema")) }
                         Text(
-                            "O escribe el comando en el campo de abajo.",
+                            t("O escribe el comando en el campo de abajo."),
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
@@ -322,14 +324,14 @@ fun VoiceScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(
-                        "Escribir comando",
+                        t("Escribir comando"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                     )
                     OutlinedTextField(
                         value = textoManual,
                         onValueChange = { textoManual = it },
-                        label = { Text("Ej.: se me va al final de las curvas") },
+                        label = { Text(t("Ej.: se me va al final de las curvas")) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = false,
                     )
@@ -338,16 +340,16 @@ fun VoiceScreen(
                             val t = textoManual.trim()
                             if (t.isNotEmpty()) {
                                 textoManual = ""
-                                onManualText(t)
+                                onManualText(t(t))
                             }
                         },
                         enabled = textoManual.isNotBlank(),
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    ) { Text("Enviar al copiloto") }
+                    ) { Text(t("Enviar al copiloto")) }
                     OutlinedButton(
                         onClick = onSystemDictation,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    ) { Text("Dictado del sistema") }
+                    ) { Text(t("Dictado del sistema")) }
                 }
             }
         }
@@ -360,16 +362,16 @@ fun VoiceScreen(
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Text(
-                            "Diagnóstico de voz",
+                            t("Diagnóstico de voz"),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                         )
-                        Text("Nivel de micrófono")
+                        Text(t("Nivel de micrófono"))
                         LinearProgressIndicator(
                             progress = { model.micLevel.coerceIn(0f, 1f) },
                             modifier = Modifier.fillMaxWidth(),
                         )
-                        model.diagnostics.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+                        model.diagnostics.forEach { Text(t(it), style = MaterialTheme.typography.bodySmall) }
                     }
                 }
             }
@@ -377,11 +379,11 @@ fun VoiceScreen(
 
         if (model.examples.isNotEmpty()) {
             item {
-                Text("Ejemplos", style = MaterialTheme.typography.titleSmall)
-                model.examples.forEach { Text("• “$it”") }
+                Text(t("Ejemplos"), style = MaterialTheme.typography.titleSmall)
+                model.examples.forEach { Text(t("• “$it”")) }
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "Calibración, resets, firmware y modo USB no se hacen por voz: " +
+                    t("Calibración, resets, firmware y modo USB no se hacen por voz: ") +
                         "hazlos en la app oficial de Moza.",
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -443,13 +445,13 @@ fun PresetsScreen(
     ) {
         item {
             Text(
-                "Presets",
+                t("Presets"),
                 style = MaterialTheme.typography.headlineMedium,
                 modifier = Modifier.semantics { heading() },
             )
             Text(
-                "Biblioteca local, sin cuenta. Los oficiales se marcan como «Oficial Moza» " +
-                    "y los tuyos como «Mío».",
+                t("Biblioteca local, sin cuenta. Los oficiales se marcan como «Oficial Moza» ") +
+                    t("y los tuyos como «Mío»."),
                 style = MaterialTheme.typography.bodyMedium
             )
             if (!canApply) {
@@ -460,7 +462,7 @@ fun PresetsScreen(
                             "Conecta y lee tu R3 antes de aplicar cambios."
                     } else {
                         "Modo solo lectura: aplicar presets está bloqueado hasta validar " +
-                            "la lectura del ángulo. No se enviará ningún comando."
+                            t("la lectura del ángulo. No se enviará ningún comando.")
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error
@@ -468,7 +470,7 @@ fun PresetsScreen(
             }
             Spacer(Modifier.height(8.dp))
             OutlinedButton(onClick = onSaveCurrent, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Text("Guardar configuración actual")
+                Text(t("Guardar configuración actual"))
             }
         }
 
@@ -478,14 +480,14 @@ fun PresetsScreen(
 modifier = Modifier.heightIn(min = 48.dp),
                     selected = filter == null,
                     onClick = { filter = null },
-                    label = { Text("Todos") }
+                    label = { Text(t("Todos")) }
                 )
                 PresetComponentUi.entries.forEach { component ->
                     FilterChip(
 modifier = Modifier.heightIn(min = 48.dp),
                         selected = filter == component,
                         onClick = { filter = component },
-                        label = { Text(component.label) }
+                        label = { Text(t(component.label)) }
                     )
                 }
             }
@@ -526,11 +528,11 @@ modifier = Modifier.heightIn(min = 48.dp),
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(preset.name, style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "${preset.component.label} · " +
+                        t("${preset.component.label} · ") +
                             if (preset.isOfficial) "Oficial Moza" else "Mío",
                         style = MaterialTheme.typography.bodySmall
                     )
-                    Text(preset.summary, style = MaterialTheme.typography.bodyMedium)
+                    Text(t(preset.summary), style = MaterialTheme.typography.bodyMedium)
                     preset.changeCount?.let { count ->
                         Text(
                             if (count == 1) "Se cambiará 1 ajuste frente a tu estado actual."
@@ -546,38 +548,38 @@ modifier = Modifier.heightIn(min = 48.dp),
                             onClick = { pendingApply = preset },
                             enabled = canApply,
                             modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                        ) { Text("Aplicar") }
+                        ) { Text(t("Aplicar")) }
                         OutlinedButton(
                             onClick = { onViewDifferences(preset.id) },
                             modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                        ) { Text("Ver diferencias") }
+                        ) { Text(t("Ver diferencias")) }
                     }
                     if (!preset.isOfficial) {
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             TextButton(
                                 onClick = { pendingRename = preset },
                                 modifier = Modifier.semantics {
-                                    contentDescription = "Renombrar ${preset.name}"
+                                    contentDescription = t("Renombrar ${preset.name}")
                                 }.heightIn(min = 48.dp),
-                            ) { Text("Renombrar") }
+                            ) { Text(t("Renombrar")) }
                             TextButton(
                                 onClick = { onDuplicate(preset.id) },
                                 modifier = Modifier.semantics {
-                                    contentDescription = "Duplicar ${preset.name}"
+                                    contentDescription = t("Duplicar ${preset.name}")
                                 }.heightIn(min = 48.dp),
-                            ) { Text("Duplicar") }
+                            ) { Text(t("Duplicar")) }
                             TextButton(
                                 onClick = { pendingReplace = preset },
                                 modifier = Modifier.semantics {
-                                    contentDescription = "Reemplazar ${preset.name}"
+                                    contentDescription = t("Reemplazar ${preset.name}")
                                 }.heightIn(min = 48.dp),
-                            ) { Text("Reemplazar") }
+                            ) { Text(t("Reemplazar")) }
                             TextButton(
                                 onClick = { pendingDelete = preset },
                                 modifier = Modifier.semantics {
-                                    contentDescription = "Borrar ${preset.name}"
+                                    contentDescription = t("Borrar ${preset.name}")
                                 }.heightIn(min = 48.dp),
-                            ) { Text("Borrar") }
+                            ) { Text(t("Borrar")) }
                         }
                     }
                 }
@@ -588,24 +590,24 @@ modifier = Modifier.heightIn(min = 48.dp),
     pendingApply?.let { preset ->
         AlertDialog(
             onDismissRequest = { pendingApply = null },
-            title = { Text("Aplicar preset “${preset.name}”") },
+            title = { Text(t("Aplicar preset “${preset.name}”")) },
             text = {
                 Text(
                     (preset.changeCount?.let {
                         if (it == 1) "Se cambiará 1 ajuste. " else "Se cambiarán $it ajustes. "
                     } ?: "") +
-                        "Se guardará una copia del estado actual para deshacer."
+                        t("Se guardará una copia del estado actual para deshacer.")
                 )
             },
             confirmButton = {
                 Button(
 modifier = Modifier.heightIn(min = 48.dp),onClick = { pendingApply = null; onApply(preset.id) }) {
-                    Text("Aplicar preset")
+                    Text(t("Aplicar preset"))
                 }
             },
             dismissButton = {
                 TextButton(
-modifier = Modifier.heightIn(min = 48.dp),onClick = { pendingApply = null }) { Text("Cancelar") }
+modifier = Modifier.heightIn(min = 48.dp),onClick = { pendingApply = null }) { Text(t("Cancelar")) }
             }
         )
     }
@@ -615,26 +617,26 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = { pendingApply = null }) { T
         val nombreLimpio = nuevoNombre.trim()
         AlertDialog(
             onDismissRequest = { pendingRename = null },
-            title = { Text("Renombrar preset") },
+            title = { Text(t("Renombrar preset")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = nuevoNombre,
                         onValueChange = { nuevoNombre = it.take(120) },
-                        label = { Text("Nombre del preset") },
+                        label = { Text(t("Nombre del preset")) },
                         singleLine = true,
                         isError = nombreLimpio.isEmpty(),
                         modifier = Modifier.fillMaxWidth(),
                     )
                     if (nombreLimpio.isEmpty()) {
                         Text(
-                            "El nombre no puede quedar vacío.",
+                            t("El nombre no puede quedar vacío."),
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
                     Text(
-                        "Solo cambia el nombre en tu móvil; tu R3 no se toca.",
+                        t("Solo cambia el nombre en tu móvil; tu R3 no se toca."),
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
@@ -648,11 +650,11 @@ modifier = Modifier.heightIn(min = 48.dp),
                     },
                     enabled = nombreLimpio.isNotEmpty() &&
                         nombreLimpio != preset.name,
-                ) { Text("Guardar nombre") }
+                ) { Text(t("Guardar nombre")) }
             },
             dismissButton = {
                 TextButton(
-modifier = Modifier.heightIn(min = 48.dp),onClick = { pendingRename = null }) { Text("Cancelar") }
+modifier = Modifier.heightIn(min = 48.dp),onClick = { pendingRename = null }) { Text(t("Cancelar")) }
             }
         )
     }
@@ -660,17 +662,17 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = { pendingRename = null }) { 
     pendingReplace?.let { preset ->
         AlertDialog(
             onDismissRequest = { pendingReplace = null },
-            title = { Text("¿Reemplazar “${preset.name}”?") },
-            text = { Text("Se guardará la configuración actual con ese nombre.") },
+            title = { Text(t("¿Reemplazar “${preset.name}”?")) },
+            text = { Text(t("Se guardará la configuración actual con ese nombre.")) },
             confirmButton = {
                 Button(
 modifier = Modifier.heightIn(min = 48.dp),onClick = { pendingReplace = null; onReplace(preset.id) }) {
-                    Text("Reemplazar preset")
+                    Text(t("Reemplazar preset"))
                 }
             },
             dismissButton = {
                 TextButton(
-modifier = Modifier.heightIn(min = 48.dp),onClick = { pendingReplace = null }) { Text("Cancelar") }
+modifier = Modifier.heightIn(min = 48.dp),onClick = { pendingReplace = null }) { Text(t("Cancelar")) }
             }
         )
     }
@@ -678,19 +680,19 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = { pendingReplace = null }) {
     pendingDelete?.let { preset ->
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
-            title = { Text("¿Borrar “${preset.name}”?") },
+            title = { Text(t("¿Borrar “${preset.name}”?")) },
             text = {
-                Text("Se borrará solo de esta app. No se cambiará ningún ajuste del R3.")
+                Text(t("Se borrará solo de esta app. No se cambiará ningún ajuste del R3."))
             },
             confirmButton = {
                 Button(
 modifier = Modifier.heightIn(min = 48.dp),onClick = { pendingDelete = null; onDelete(preset.id) }) {
-                    Text("Borrar preset")
+                    Text(t("Borrar preset"))
                 }
             },
             dismissButton = {
                 TextButton(
-modifier = Modifier.heightIn(min = 48.dp),onClick = { pendingDelete = null }) { Text("Cancelar") }
+modifier = Modifier.heightIn(min = 48.dp),onClick = { pendingDelete = null }) { Text(t("Cancelar")) }
             }
         )
     }
@@ -806,13 +808,13 @@ fun DiagnosticsScreen(
     ) {
         item {
             Text(
-                "Diagnóstico",
+                t("Diagnóstico"),
                 style = MaterialTheme.typography.headlineMedium,
                 modifier = Modifier.semantics { heading() },
             )
             Text(
-                "Pruebas seguras de lectura. No se enviarán comandos libres ni se tocará " +
-                    "calibración, firmware o modo USB.",
+                t("Pruebas seguras de lectura. No se enviarán comandos libres ni se tocará ") +
+                    t("calibración, firmware o modo USB."),
                 style = MaterialTheme.typography.bodyMedium
             )
         }
@@ -838,42 +840,42 @@ fun DiagnosticsScreen(
         item {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Primera prueba segura", style = MaterialTheme.typography.titleMedium)
+                    Text(t("Primera prueba segura"), style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "Antes de leer: volante quieto y centrado, manos fuera, pies fuera " +
+                        t("Antes de leer: volante quieto y centrado, manos fuera, pies fuera ") +
                             "de los pedales, sin partida con fuerza activa y con la app oficial " +
-                            "cerrada. Anota en privado el ángulo que muestra la app oficial."
+                            t("cerrada. Anota en privado el ángulo que muestra la app oficial.")
                     )
                     Text(
-                        "Solo lectura: pide el ángulo actual y no cambia ningún ajuste. " +
+                        t("Solo lectura: pide el ángulo actual y no cambia ningún ajuste. ") +
                             "Si la base no responde, no se escribe nada: comprueba las " +
-                            "notificaciones, reconecta una vez y detén las pruebas."
+                            t("notificaciones, reconecta una vez y detén las pruebas.")
                     )
                     Button(
                         onClick = onReadAngle,
                         enabled = model.isConnected && !model.isReadingAngle,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
                     ) {
-                        Text(if (model.isReadingAngle) "Leyendo ángulo…" else "Leer ángulo")
+                        Text(if (model.isReadingAngle) t("Leyendo ángulo…") else t("Leer ángulo"))
                     }
                     if (!model.isConnected) {
                         Text(
-                            "Conecta tu R3 para poder leer el ángulo. No se ha aplicado nada.",
+                            t("Conecta tu R3 para poder leer el ángulo. No se ha aplicado nada."),
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
                     model.angleReadValueLabel?.let { value ->
                         Text(
-                            "Valor leído del ángulo: $value",
+                            t("Valor leído del ángulo: $value"),
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            "Compáralo con el que muestra la app oficial: si coincide es " +
+                            t("Compáralo con el que muestra la app oficial: si coincide es ") +
                                 "giro total; si es la mitad, son grados por lado."
                         )
                     }
                     Text(
-                        "Ángulo confirmado en tu R3: crudo 450 por lado = 900° totales.",
+                        t("Ángulo confirmado en tu R3: crudo 450 por lado = 900° totales."),
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
@@ -885,16 +887,16 @@ fun DiagnosticsScreen(
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        "Prueba de escritura segura FFB",
+                        t("Prueba de escritura segura FFB"),
                         style = MaterialTheme.typography.titleMedium
                     )
                     Text(
-                        "Prueba opcional: sube tu FFB 1 % (por ejemplo 70 % → 71 %), " +
+                        t("Prueba opcional: sube tu FFB 1 % (por ejemplo 70 % → 71 %), ") +
                             "lo verifica leyendo y restaura el original. " +
-                            "No cambia ningún otro ajuste."
+                            t("No cambia ningún otro ajuste.")
                     )
                     Text(
-                        "Antes: volante quieto y centrado, manos fuera, sin " +
+                        t("Antes: volante quieto y centrado, manos fuera, sin ") +
                             "partida con fuerza activa y app oficial cerrada."
                     )
                     Button(
@@ -913,7 +915,7 @@ fun DiagnosticsScreen(
                     }
                     if (!model.isConnected) {
                         Text(
-                            "Conecta tu R3 para hacer la prueba. No se ha aplicado nada.",
+                            t("Conecta tu R3 para hacer la prueba. No se ha aplicado nada."),
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -931,13 +933,13 @@ fun DiagnosticsScreen(
             if (showConfirm) {
                 AlertDialog(
                     onDismissRequest = { showConfirm = false },
-                    title = { Text("¿Hacer la prueba de escritura FFB?") },
+                    title = { Text(t("¿Hacer la prueba de escritura FFB?")) },
                     text = {
                         Text(
-                            "Se leerá tu FFB, se escribirá +1 %, se verificará " +
-                                "leyendo, se restaurará el valor original exacto " +
-                                "y se verificará otra vez. Cada paso quedará en " +
-                                "el registro. Mantén el volante quieto y sin " +
+                            t("Se leerá tu FFB, se escribirá +1 %, se verificará ") +
+                                t("leyendo, se restaurará el valor original exacto ") +
+                                t("y se verificará otra vez. Cada paso quedará en ") +
+                                t("el registro. Mantén el volante quieto y sin ") +
                                 "partida activa."
                         )
                     },
@@ -946,12 +948,12 @@ fun DiagnosticsScreen(
 modifier = Modifier.heightIn(min = 48.dp),onClick = {
                             showConfirm = false
                             onRunFfbWriteTest()
-                        }) { Text("Sí, hacer la prueba") }
+                        }) { Text(t("Sí, hacer la prueba")) }
                     },
                     dismissButton = {
                         TextButton(
 modifier = Modifier.heightIn(min = 48.dp),onClick = { showConfirm = false }) {
-                            Text("Cancelar")
+                            Text(t("Cancelar"))
                         }
                     }
                 )
@@ -962,22 +964,22 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = { showConfirm = false }) {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        "Lecturas candidatas (solo lectura)",
+                        t("Lecturas candidatas (solo lectura)"),
                         style = MaterialTheme.typography.titleMedium
                     )
                     Text(
-                        "Buscamos el comando de Road Sensitivity (oficial 9), " +
-                            "interpolación (oficial 0) y límite suave (apagado). " +
-                            "El filtro FFB ya tiene un probable: cmd12 leído 46. " +
+                        t("Buscamos el comando de Road Sensitivity (oficial 9), ") +
+                            t("interpolación (oficial 0) y límite suave (apagado). ") +
+                            t("El filtro FFB ya tiene un probable: cmd12 leído 46. ") +
                             "Esta tanda lee solo comandos candidatos documentados " +
-                            "y no escribe nada: ningún ajuste cambiará."
+                            t("y no escribe nada: ningún ajuste cambiará.")
                     )
                     Text(
-                        "Un crudo que coincida con lo esperado no confirma el " +
-                            "comando por sí solo (un 0, en especial, vale para " +
-                            "casi todo). Para confirmarlo habrá que cambiar solo " +
+                        t("Un crudo que coincida con lo esperado no confirma el ") +
+                            t("comando por sí solo (un 0, en especial, vale para ") +
+                            t("casi todo). Para confirmarlo habrá que cambiar solo ") +
                             "ese ajuste en la app oficial y releer: si esta " +
-                            "lectura se mueve igual, entonces sí."
+                            t("lectura se mueve igual, entonces sí.")
                     )
                     Button(
                         onClick = onReadCandidates,
@@ -995,7 +997,7 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = { showConfirm = false }) {
                     }
                     if (!model.isConnected) {
                         Text(
-                            "Conecta tu R3 para leer los candidatos. No se ha aplicado nada.",
+                            t("Conecta tu R3 para leer los candidatos. No se ha aplicado nada."),
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -1010,19 +1012,19 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = { showConfirm = false }) {
                     }
                     if (model.candidateRows.isNotEmpty()) {
                         Text(
-                            "cmd · crudo · hipótesis · esperado",
+                            t("cmd · crudo · hipótesis · esperado"),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold
                         )
                         model.candidateRows.forEach { row ->
                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(
-                                    "${row.cmdLabel} · crudo ${row.rawLabel}",
+                                    t("${row.cmdLabel} · crudo ${row.rawLabel}"),
                                     fontWeight = FontWeight.SemiBold,
                                     fontFamily = FontFamily.Monospace
                                 )
                                 Text(
-                                    "Hipótesis: ${row.hypothesisLabel} · " +
+                                    t("Hipótesis: ${row.hypothesisLabel} · ") +
                                         "Esperado: ${row.expectedLabel}",
                                     style = MaterialTheme.typography.bodySmall
                                 )
@@ -1033,7 +1035,7 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = { showConfirm = false }) {
                             }
                         }
                         Text(
-                            "Sin respuesta no significa «no existe»: puede ser " +
+                            t("Sin respuesta no significa «no existe»: puede ser ") +
                                 "timeout o comando no implementado. Nada de esto " +
                                 "habilita escribir esos comandos.",
                             style = MaterialTheme.typography.bodySmall
@@ -1047,27 +1049,27 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = { showConfirm = false }) {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        "Log RX BLE (crudo)",
+                        t("Log RX BLE (crudo)"),
                         style = MaterialTheme.typography.titleMedium
                     )
                     Text(
-                        "Toda notificación recibida, en una sección separada " +
+                        t("Toda notificación recibida, en una sección separada ") +
                             "para no inundar el registro principal: hora, " +
-                            "característica (UUID corto) y hex crudo. Sin " +
-                            "dirección Bluetooth, sin número de serie y sin " +
+                            t("característica (UUID corto) y hex crudo. Sin ") +
+                            t("dirección Bluetooth, sin número de serie y sin ") +
                             "nombre completo del dispositivo. Buffer de 500 " +
-                            "líneas: al llenarse se descartan las más antiguas."
+                            t("líneas: al llenarse se descartan las más antiguas.")
                     )
                     Text(
-                        "Para los pedales: pulsa Limpiar, pisa solo el " +
-                            "acelerador (en esta pantalla también se leen " +
+                        t("Para los pedales: pulsa Limpiar, pisa solo el ") +
+                            t("acelerador (en esta pantalla también se leen ") +
                             "los pedales en vivo, solo lectura grupo 37), " +
                             "pulsa Pausar y luego Copiar log RX. No se " +
-                            "escribe nada en pedales ni en calibración; la " +
-                            "cuenta atrás de calibración es de la app oficial."
+                            t("escribe nada en pedales ni en calibración; la ") +
+                            t("cuenta atrás de calibración es de la app oficial.")
                     )
                     model.rxLogSummaryLabel?.let { summary ->
-                        Text(summary, fontWeight = FontWeight.SemiBold)
+                        Text(t(summary), fontWeight = FontWeight.SemiBold)
                     }
                     Row(
                         Modifier.fillMaxWidth(),
@@ -1077,13 +1079,13 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = { showConfirm = false }) {
                             onClick = onToggleRxLogPause,
                             modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                         ) {
-                            Text(if (model.rxLogPaused) "Reanudar" else "Pausar")
+                            Text(if (model.rxLogPaused) t("Reanudar") else t("Pausar"))
                         }
                         OutlinedButton(
                             onClick = onClearRxLog,
                             enabled = model.rxLogLines.isNotEmpty(),
                             modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                        ) { Text("Limpiar") }
+                        ) { Text(t("Limpiar")) }
                     }
                     Row(
                         Modifier.fillMaxWidth(),
@@ -1093,12 +1095,12 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = { showConfirm = false }) {
                             onClick = onCopyRxLog,
                             enabled = model.rxLogLines.isNotEmpty(),
                             modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                        ) { Text("Copiar log RX") }
+                        ) { Text(t("Copiar log RX")) }
                         OutlinedButton(
                             onClick = onExportRxLog,
                             enabled = model.rxLogLines.isNotEmpty(),
                             modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                        ) { Text("Exportar log RX") }
+                        ) { Text(t("Exportar log RX")) }
                     }
                     if (model.rxLogLines.isEmpty()) {
                         Text(
@@ -1118,8 +1120,8 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = { showConfirm = false }) {
                         val shown = model.rxLogLines.takeLast(100)
                         if (model.rxLogLines.size > shown.size) {
                             Text(
-                                "Mostrando las últimas ${shown.size} de " +
-                                    "${model.rxLogLines.size} líneas; copiar/" +
+                                t("Mostrando las últimas ${shown.size} de ") +
+                                    t("${model.rxLogLines.size} líneas; copiar/") +
                                     "exportar incluye todas.",
                                 style = MaterialTheme.typography.bodySmall
                             )
@@ -1137,9 +1139,9 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = { showConfirm = false }) {
         }
 
         item {
-            Text("Registro de la sesión", style = MaterialTheme.typography.titleMedium)
+            Text(t("Registro de la sesión"), style = MaterialTheme.typography.titleMedium)
             Text(
-                "El registro oculta dirección Bluetooth, número de serie e identificadores.",
+                t("El registro oculta dirección Bluetooth, número de serie e identificadores."),
                 style = MaterialTheme.typography.bodySmall
             )
             Spacer(Modifier.height(8.dp))
@@ -1151,17 +1153,17 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = { showConfirm = false }) {
                     onClick = { onCopySanitizedLog(sanitizedLog) },
                     enabled = sanitizedLog.isNotBlank(),
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                ) { Text("Copiar registro") }
+                ) { Text(t("Copiar registro")) }
                 OutlinedButton(
                     onClick = { onExportSanitizedLog(sanitizedLog) },
                     enabled = sanitizedLog.isNotBlank(),
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                ) { Text("Exportar registro") }
+                ) { Text(t("Exportar registro")) }
             }
         }
 
         if (sanitizedLog.isBlank()) {
-            item { Text("Todavía no hay eventos en esta sesión.") }
+            item { Text(t("Todavía no hay eventos en esta sesión.")) }
         } else {
             item {
                 Card(Modifier.fillMaxWidth()) {
@@ -1185,7 +1187,7 @@ private fun DiagRow(label: String, value: String) {
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(label, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-        Text(value, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
+        Text(t(label), fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+        Text(t(value), modifier = Modifier.weight(1f), textAlign = TextAlign.End)
     }
 }

@@ -1,5 +1,7 @@
 package com.alberto.mozar3.ui
 
+import com.alberto.mozar3.ui.strings.t
+
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography

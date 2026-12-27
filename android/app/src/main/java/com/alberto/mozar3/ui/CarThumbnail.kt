@@ -1,5 +1,7 @@
 package com.alberto.mozar3.ui
 
+import com.alberto.mozar3.ui.strings.t
+
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background

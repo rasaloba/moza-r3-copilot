@@ -6,9 +6,9 @@ Todavía es un borrador y seguro que tiene cosas por pulir, pero me hace mucha i
 
 ## ⬇️ Descargar la APK
 
-Puedes descargar la versión actual (v1.1) lista para instalar en Android desde la sección **[Releases](../../releases/latest)** de este repositorio. Es una APK de depuración sin firmar para la Play Store, así que Android te pedirá permitir la instalación desde el navegador. Úsala bajo tu responsabilidad y lee antes el aviso de seguridad de más abajo.
+Puedes descargar la versión actual (v1.2) lista para instalar en Android desde la sección **[Releases](../../releases/latest)** de este repositorio. Es una APK de depuración sin firmar para la Play Store, así que Android te pedirá permitir la instalación desde el navegador. Úsala bajo tu responsabilidad y lee antes el aviso de seguridad de más abajo.
 
-App Android **no oficial** para ajustar una base **MOZA R3** por Bluetooth LE y cargar perfiles realistas por coche de **Assetto Corsa** y **Assetto Corsa Competizione** (232 coches), con control manual y copiloto por voz en español.
+App Android **no oficial** para ajustar una base **MOZA R3** por Bluetooth LE y cargar perfiles realistas por coche de **Assetto Corsa** y **Assetto Corsa Competizione** (232 coches), con control manual y copiloto por voz en español o inglés.
 
 > **No afiliada a MOZA Racing / Gudsen.** MOZA, Assetto Corsa y demás nombres son marcas de sus propietarios. Proyecto comunitario de interoperabilidad, sin garantía. La app oficial sigue siendo la referencia para calibración, firmware y operaciones delicadas.
 
@@ -23,7 +23,7 @@ App Android **no oficial** para ajustar una base **MOZA R3** por Bluetooth LE y 
 
 - Conecta por BLE con la base y lee/escribe solo parámetros confirmados, verificando cada escritura por lectura de vuelta (la base no devuelve ack válido).
 - Perfiles por coche: ángulo de giro, esfuerzo relativo comprimido a los 3,9 Nm del R3, damper/fricción/inercia/EQ y guía de ajustes dentro del juego.
-- Copiloto por voz natural: entiende síntomas («se me va al final de las curvas», «quiero girar más», «que no derrape tanto»), propone un cambio cada vez, recuerda qué no funcionó por coche y no lo repite.
+- Copiloto por voz natural: entiende síntomas («se me va al final de las curvas», «quiero girar más», «que no derrape tanto» / "it won't turn under braking", "the rear steps out on exit"), propone un cambio cada vez, recuerda qué no funcionó por coche y no lo repite.
 - Modo llamada: escucha, responde por voz y vuelve a escuchar solo.
 - Presets oficiales del R3 como referencia y biblioteca local sin cuenta.
 
@@ -38,7 +38,12 @@ Es hardware de force feedback: úsala con el volante quieto, sin partida activa 
 
 ## Estado
 
-Borrador v1.1 probado en un R3 de Xbox (aro ESX, pedales SR-P Lite + Performance Kit). 295 tests unitarios.
+Borrador v1.2 probado en un R3 de Xbox (aro ESX, pedales SR-P Lite + Performance Kit). 314 tests unitarios.
+
+### Novedades v1.2
+
+- **English / Español**: selector de idioma en Ajustes que cambia en caliente toda la app y el sistema de voz (reconocimiento, respuestas habladas, comandos, síntomas, confirmaciones y descripciones de coches). Por defecto, español.
+- Prueba rápida en inglés: cambia a English en Ajustes y dile al copiloto "it won't turn under braking".
 
 ### Novedades v1.1
 

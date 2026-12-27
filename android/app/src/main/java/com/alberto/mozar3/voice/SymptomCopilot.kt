@@ -119,7 +119,8 @@ object SymptomCopilot {
      * síntoma (incluidas frases de feedback o comandos de ajuste:
      * esos van por sus parsers, no por el copiloto).
      */
-    fun analyze(text: String): SymptomAdvice? {
+    fun analyze(text: String, language: VoiceLanguage = VoiceLanguage.ES): SymptomAdvice? {
+        if (language == VoiceLanguage.EN) return analyze(EnglishVoice.toSpanish(text))?.let { it.copy(diagnosis = EnglishVoice.fromSpanish(it.diagnosis), gameSetupHint = EnglishVoice.fromSpanish(it.gameSetupHint), spokenSummary = EnglishVoice.fromSpanish(it.spokenSummary)) }
         val t = normalize(text)
         if (t.isBlank()) return null
         // El feedback no es un síntoma nuevo.
@@ -415,7 +416,8 @@ object SymptomCopilot {
      * El orden importa: «no funcionó» y «ni mejor ni peor» contienen
      * palabras de «funcionó» y se resuelven antes.
      */
-    fun parseFeedback(text: String): SymptomFeedback? {
+    fun parseFeedback(text: String, language: VoiceLanguage = VoiceLanguage.ES): SymptomFeedback? {
+        if (language == VoiceLanguage.EN) return parseFeedback(EnglishVoice.toSpanish(text))
         val t = normalize(text)
         if (t.isBlank()) return null
         if (hasAny(t, "ni mejor ni peor", "sigue igual", "esta igual", "igual que antes",
@@ -445,7 +447,8 @@ object SymptomCopilot {
      * Frase corta con los deltas para pantalla/TTS, p. ej.
      * «amortiguación +5, fricción -5». Vacía si no hay deltas.
      */
-    fun describeDeltas(deltas: Map<String, Int>): String =
+    fun describeDeltas(deltas: Map<String, Int>, language: VoiceLanguage = VoiceLanguage.ES): String =
+        if (language == VoiceLanguage.EN) EnglishVoice.fromSpanish(describeDeltas(deltas)) else
         deltas.entries
             .filter { it.value != 0 }
             .joinToString(", ") { (id, delta) ->

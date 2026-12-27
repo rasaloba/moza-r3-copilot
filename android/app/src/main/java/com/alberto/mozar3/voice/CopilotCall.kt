@@ -142,7 +142,8 @@ object CopilotCallMachine {
      * dentro de un comando («para el coche…») no debe colgar, así que solo
      * cuelga si es prácticamente toda la frase.
      */
-    fun esFraseDeColgar(texto: String): Boolean {
+    fun esFraseDeColgar(texto: String, language: VoiceLanguage = VoiceLanguage.ES): Boolean {
+        if (language == VoiceLanguage.EN) return esFraseDeColgar(EnglishVoice.toSpanish(texto))
         val limpio = normalizar(texto)
         if (limpio.isEmpty()) return false
         if (limpio in setOf("para", "parar", "cuelga", "adios", "chao")) {

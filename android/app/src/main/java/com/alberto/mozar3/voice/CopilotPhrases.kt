@@ -21,7 +21,8 @@ package com.alberto.mozar3.voice
 object CopilotPhrases {
 
     /** Saludo al abrir la escucha. Invita a pedir coche o ajuste. */
-    fun greeting(variant: Int = 0): String = pick(
+    fun greeting(variant: Int = 0, language: VoiceLanguage = VoiceLanguage.ES): String =
+        if (language == VoiceLanguage.EN) pick(variant, "Hi. Which car are we taking today?", "Hey. Car or setup? I will get it ready.", "I am here. The usual one, or shall we change?") else pick(
         variant,
         "Hola. ¿Qué coche llevamos hoy?",
         "Buenas. ¿Coche o ajuste? Lo dejo listo.",
@@ -32,7 +33,8 @@ object CopilotPhrases {
      * Perfil de coche aplicado. [game] puede venir vacío si no se sabe
      * el juego; entonces no se menciona.
      */
-    fun appliedCar(carName: String, game: String, variant: Int = 0): String {
+    fun appliedCar(carName: String, game: String, variant: Int = 0, language: VoiceLanguage = VoiceLanguage.ES): String {
+        if (language == VoiceLanguage.EN) { val car = clean(carName).ifBlank { "your car" }; val g = clean(game); return if (g.isBlank()) pick(variant, "Ready: $car. Shall we go out?", "$car loaded. Whenever you are ready.", "You have got the $car. Out on track.") else pick(variant, "Ready: $car in $g. Shall we go out?", "$car loaded for $g. Whenever you are ready.", "You have got the $car from $g. Out on track.") }
         val car = clean(carName).ifBlank { "tu coche" }
         val juego = clean(game)
         return if (juego.isBlank()) {
@@ -56,7 +58,8 @@ object CopilotPhrases {
      * Parámetro aplicado. [valueText] ya viene formateado para oírlo
      * (p. ej. «70 por ciento», «900 grados»), no un número crudo.
      */
-    fun appliedParam(paramName: String, valueText: String, variant: Int = 0): String {
+    fun appliedParam(paramName: String, valueText: String, variant: Int = 0, language: VoiceLanguage = VoiceLanguage.ES): String {
+        if (language == VoiceLanguage.EN) { val param = clean(EnglishVoice.fromSpanish(paramName)).ifBlank { "The setting" }; val value = clean(EnglishVoice.fromSpanish(valueText)).ifBlank { "as you asked" }; return pick(variant, "${capFirst(param)} to $value. Try it.", "Done: $param at $value.", "${capFirst(param)}, $value. Better like that?") }
         val param = clean(paramName).ifBlank { "El ajuste" }
         val value = clean(valueText).ifBlank { "como pediste" }
         return pick(
@@ -68,7 +71,8 @@ object CopilotPhrases {
     }
 
     /** Cambio deshecho: se vuelve a lo de antes. */
-    fun undone(variant: Int = 0): String = pick(
+    fun undone(variant: Int = 0, language: VoiceLanguage = VoiceLanguage.ES): String =
+        if (language == VoiceLanguage.EN) pick(variant, "Undone. Back to how it was.", "OK, leaving it as it was.", "Rolled back. As before.") else pick(
         variant,
         "Deshecho. Volvemos a lo de antes.",
         "Vale, lo dejo como estaba.",
@@ -79,7 +83,8 @@ object CopilotPhrases {
      * Fuerza (FFB) subida; [newFfb] es el nuevo valor en porcentaje.
      * Se acota a 0-100 y se dice «por ciento» para que el TTS lo lea bien.
      */
-    fun harder(newFfb: Int, variant: Int = 0): String {
+    fun harder(newFfb: Int, variant: Int = 0, language: VoiceLanguage = VoiceLanguage.ES): String {
+        if (language == VoiceLanguage.EN) { val ffb = newFfb.coerceIn(0, 100); return pick(variant, "Stiffer: force at $ffb percent. Try it.", "Increasing the force to $ffb percent.", "Firmer wheel, $ffb percent. Like that?") }
         val ffb = newFfb.coerceIn(0, 100)
         return pick(
             variant,
@@ -90,7 +95,8 @@ object CopilotPhrases {
     }
 
     /** Fuerza (FFB) bajada; [newFfb] es el nuevo valor en porcentaje. */
-    fun softer(newFfb: Int, variant: Int = 0): String {
+    fun softer(newFfb: Int, variant: Int = 0, language: VoiceLanguage = VoiceLanguage.ES): String {
+        if (language == VoiceLanguage.EN) { val ffb = newFfb.coerceIn(0, 100); return pick(variant, "Softer: force at $ffb percent. Try it.", "Reducing the force to $ffb percent.", "Lighter wheel, $ffb percent. Like that?") }
         val ffb = newFfb.coerceIn(0, 100)
         return pick(
             variant,
@@ -105,7 +111,8 @@ object CopilotPhrases {
      * que se haría, en infinitivo si puede ser («subir la fuerza al 90
      * por ciento»); la pregunta funciona también con un sintagma corto.
      */
-    fun askConfirm(action: String, variant: Int = 0): String {
+    fun askConfirm(action: String, variant: Int = 0, language: VoiceLanguage = VoiceLanguage.ES): String {
+        if (language == VoiceLanguage.EN) { val a = clean(EnglishVoice.fromSpanish(action)).ifBlank { "make that change" }; return pick(variant, "${capFirst(a)}? Say yes or no.", "Shall I do it: $a?", "Before I touch anything: $a?") }
         val accion = clean(action).ifBlank { "hacer ese cambio" }
         return pick(
             variant,
@@ -120,7 +127,8 @@ object CopilotPhrases {
      * (el llamante pasa la lista corta de candidatos). Sin opciones,
      * pregunta en abierto; con una, la propone para confirmar.
      */
-    fun askWhichCar(options: List<String>, variant: Int = 0): String {
+    fun askWhichCar(options: List<String>, variant: Int = 0, language: VoiceLanguage = VoiceLanguage.ES): String {
+        if (language == VoiceLanguage.EN) { val cars = options.map { clean(it) }.filter { it.isNotBlank() }; return when (cars.size) { 0 -> pick(variant, "Which car do you want?", "Tell me which car you are looking for.", "Which car shall we take out?"); 1 -> pick(variant, "The ${cars[0]}?", "Do you mean the ${cars[0]}?", "${cars[0]}, right?"); else -> { val list = cars.dropLast(1).joinToString(", ") + " or " + cars.last(); pick(variant, "Which one: $list?", "I have $list. Which one?", "${capFirst(list)}?") } } }
         val coches = options.map { clean(it) }.filter { it.isNotBlank() }
         return when (coches.size) {
             0 -> pick(
@@ -149,7 +157,8 @@ object CopilotPhrases {
     }
 
     /** No se entendió el comando: pide repetir, más corto. */
-    fun notUnderstood(variant: Int = 0): String = pick(
+    fun notUnderstood(variant: Int = 0, language: VoiceLanguage = VoiceLanguage.ES): String =
+        if (language == VoiceLanguage.EN) pick(variant, "I did not catch that. Say it again, shorter please.", "Sorry, I did not understand that. Once more?", "How is that? Tell me a car or a setting and I will do it.") else pick(
         variant,
         "No te he pillado. Repítelo más corto, porfa.",
         "Perdona, eso no lo he entendido. ¿Otra vez?",
@@ -157,7 +166,8 @@ object CopilotPhrases {
     )
 
     /** Se perdió la conexión con el volante: avisa y da el siguiente paso. */
-    fun disconnected(variant: Int = 0): String = pick(
+    fun disconnected(variant: Int = 0, language: VoiceLanguage = VoiceLanguage.ES): String =
+        if (language == VoiceLanguage.EN) pick(variant, "The connection to the wheel dropped. Check it is switched on.", "No connection to the R3. We will carry on when it is back.", "I have lost the wheel. Bring it closer and we will retry.") else pick(
         variant,
         "Se ha cortado la conexión con el volante. Revisa que esté encendido.",
         "Sin conexión con el R3. Cuando vuelva, seguimos.",
@@ -168,7 +178,8 @@ object CopilotPhrases {
      * Resumen del ajuste actual. [summary] ya viene en texto para oír
      * (p. ej. «Ferrari 296, fuerza al 70 por ciento»).
      */
-    fun currentSetup(summary: String, variant: Int = 0): String {
+    fun currentSetup(summary: String, variant: Int = 0, language: VoiceLanguage = VoiceLanguage.ES): String {
+        if (language == VoiceLanguage.EN) { val r = clean(EnglishVoice.fromSpanish(summary)).ifBlank { "unchanged, as you left it" }; return pick(variant, "Right now you have $r.", "As it stands: $r.", "Your current setup: $r. Shall we tweak anything?") }
         val resumen = clean(summary).ifBlank { "sin cambios, como lo dejaste" }
         return pick(
             variant,

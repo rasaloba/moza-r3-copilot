@@ -20,13 +20,33 @@ data class CarDescription(
 object CarDescriptions {
 
     private const val ASSET_NAME = "descripciones-v1.csv"
+    private const val ASSET_NAME_EN = "descripciones-en-v1.csv"
     private val DIFICULTADES = setOf("fácil", "media", "difícil")
 
-    /** Lee el asset empaquetado y lo parsea. */
-    fun load(context: Context): Map<String, CarDescription> =
-        context.assets.open(ASSET_NAME).bufferedReader(Charsets.UTF_8).use {
-            parse(it.readText())
+    /** Lee el asset empaquetado (español o inglés) y lo parsea. */
+    fun load(context: Context, english: Boolean = false): Map<String, CarDescription> =
+        context.assets.open(if (english) ASSET_NAME_EN else ASSET_NAME)
+            .bufferedReader(Charsets.UTF_8).use {
+                if (english) parseEnglish(it.readText()) else parse(it.readText())
+            }
+
+    /** CSV inglés: profile_id,difficulty,description (easy|medium|hard). */
+    fun parseEnglish(csv: String): Map<String, CarDescription> {
+        val rows = parseCsvRows(csv).filter { row -> row.any { it.isNotBlank() } }
+        require(rows.size >= 2) { "descripciones-en-v1.csv sin filas" }
+        require(rows.first().map { it.trim() } ==
+            listOf("profile_id", "difficulty", "description")) {
+            "Cabecera inesperada en descripciones-en-v1.csv"
         }
+        val result = linkedMapOf<String, CarDescription>()
+        rows.drop(1).forEach { row ->
+            require(row.size == 3 && row[0].isNotBlank() && row[2].isNotBlank())
+            require(row[1].trim() in setOf("easy", "medium", "hard"))
+            require(!result.containsKey(row[0].trim()))
+            result[row[0].trim()] = CarDescription(row[0].trim(), row[1].trim(), row[2].trim())
+        }
+        return result
+    }
 
     /**
      * Parsea el CSV (RFC 4180: comillas, comillas escapadas "" y saltos de

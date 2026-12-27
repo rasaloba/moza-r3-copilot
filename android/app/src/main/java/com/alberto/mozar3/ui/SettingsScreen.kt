@@ -31,6 +31,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.alberto.mozar3.ui.strings.t
+import com.alberto.mozar3.voice.VoiceLanguageSetting
 
 /**
  * Pantalla de Ajustes de la app (v1).
@@ -144,6 +146,8 @@ data class SettingsUiState(
      */
     val harderMargin: SettingsHarderMargin = SettingsHarderMargin.Full100,
     val saveScope: SettingsSaveScope = SettingsSaveScope.AskEachTime,
+    /** Idioma de toda la app y la voz; español por defecto. */
+    val languageSetting: VoiceLanguageSetting = VoiceLanguageSetting.SPANISH,
     /** true solo si hay registro de diagnóstico exportable en esta sesión. */
     val hasDiagnosticLog: Boolean = false,
     /** Resumen seguro para mostrar, sin identificadores; null si no hay. */
@@ -159,6 +163,7 @@ fun SettingsScreen(
     onSpokenResponsesChange: (Boolean) -> Unit,
     onHarderMarginChange: (SettingsHarderMargin) -> Unit,
     onSaveScopeChange: (SettingsSaveScope) -> Unit,
+    onLanguageSettingChange: (VoiceLanguageSetting) -> Unit = {},
     onExportSanitizedLog: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -170,17 +175,42 @@ fun SettingsScreen(
         item {
             Column {
                 Text(
-                    text = "Ajustes de la app",
+                    text = t("Ajustes de la app"),
                     style = MaterialTheme.typography.headlineMedium,
                     modifier = Modifier.semantics { heading() },
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Estas opciones son de esta app. Cambiarlas aquí no " +
-                        "envía ningún ajuste a tu Moza R3.",
+                    text = t("Estas opciones son de esta app. Cambiarlas aquí no ") +
+                        t("envía ningún ajuste a tu Moza R3."),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+        }
+
+        item {
+            SettingsSection(
+                titleEs = "Idioma / Language",
+                descriptionEs = "Idioma de toda la app y de la voz: pantallas, " +
+                    "copiloto, reconocimiento y respuestas habladas. " +
+                    "Language for the whole app and voice.",
+            ) {
+                VoiceLanguageSetting.entries.forEach { option ->
+                    SettingsOptionRow(
+                        labelEs = option.labelEs,
+                        descriptionEs = when (option) {
+                            VoiceLanguageSetting.SPANISH ->
+                                "Toda la app y la voz en español."
+                            VoiceLanguageSetting.ENGLISH ->
+                                "The whole app and voice in English."
+                            VoiceLanguageSetting.SYSTEM ->
+                                "Sigue el idioma del móvil. Follows your phone language."
+                        },
+                        selected = state.languageSetting == option,
+                        onSelect = { onLanguageSettingChange(option) },
+                    )
+                }
             }
         }
 
@@ -269,8 +299,8 @@ fun SettingsScreen(
             ) {
                 if (state.hasDiagnosticLog) {
                     Text(
-                        text = state.diagnosticLogSummaryEs
-                            ?: "Hay un registro de esta sesión listo para exportar.",
+                        text = t(state.diagnosticLogSummaryEs
+                            ?: "Hay un registro de esta sesión listo para exportar."),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     Spacer(modifier = Modifier.height(12.dp))
@@ -285,13 +315,13 @@ fun SettingsScreen(
                                         "sin dirección Bluetooth ni número de serie"
                             }.heightIn(min = 48.dp),
                     ) {
-                        Text(text = "Exportar registro saneado")
+                        Text(text = t("Exportar registro saneado"))
                     }
                 } else {
                     Text(
-                        text = "Todavía no hay eventos en esta sesión. " +
-                            "Conecta tu R3 o haz una lectura de diagnóstico " +
-                            "y vuelve aquí para exportar el registro.",
+                        text = t("Todavía no hay eventos en esta sesión. ") +
+                            t("Conecta tu R3 o haz una lectura de diagnóstico ") +
+                            t("y vuelve aquí para exportar el registro."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -303,7 +333,7 @@ fun SettingsScreen(
                             .fillMaxWidth()
                             .heightIn(min = 52.dp),
                     ) {
-                        Text(text = "Exportar registro saneado")
+                        Text(text = t("Exportar registro saneado"))
                     }
                 }
             }
@@ -315,13 +345,13 @@ fun SettingsScreen(
                 descriptionEs = null,
             ) {
                 Text(
-                    text = state.versionLabelEs,
+                    text = t(state.versionLabelEs),
                     style = MaterialTheme.typography.labelLarge,
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "App no oficial para ajustar tu Moza R3. " +
-                        "No está afiliada a Moza.",
+                    text = t("App no oficial para ajustar tu Moza R3. ") +
+                        t("No está afiliada a Moza."),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Spacer(modifier = Modifier.height(12.dp))
@@ -360,14 +390,14 @@ private fun SettingsSection(
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(
-                text = titleEs,
+                text = t(titleEs),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.semantics { heading() },
             )
             if (descriptionEs != null) {
                 Text(
-                    text = descriptionEs,
+                    text = t(descriptionEs),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -396,7 +426,7 @@ private fun SettingsOptionRow(
             )
             .padding(vertical = 8.dp)
             .semantics {
-                contentDescription = "$labelEs. $descriptionEs"
+                contentDescription = "${t(labelEs)}. ${t(descriptionEs)}"
             },
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -407,12 +437,12 @@ private fun SettingsOptionRow(
         Spacer(modifier = Modifier.width(8.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = labelEs,
+                text = t(labelEs),
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
             )
             Text(
-                text = descriptionEs,
+                text = t(descriptionEs),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -438,17 +468,17 @@ private fun SettingsSwitchRow(
             )
             .padding(vertical = 8.dp)
             .semantics {
-                contentDescription = "$labelEs. $descriptionEs"
+                contentDescription = "${t(labelEs)}. ${t(descriptionEs)}"
             },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = labelEs,
+                text = t(labelEs),
                 style = MaterialTheme.typography.bodyLarge,
             )
             Text(
-                text = descriptionEs,
+                text = t(descriptionEs),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -468,12 +498,12 @@ private fun SettingsSafetyLine(textEs: String) {
             .padding(vertical = 4.dp),
     ) {
         Text(
-            text = "•  ",
+            text = t("•  "),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.primary,
         )
         Text(
-            text = textEs,
+            text = t(textEs),
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.weight(1f),
         )

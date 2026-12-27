@@ -1,5 +1,7 @@
 package com.alberto.mozar3.ui
 
+import com.alberto.mozar3.ui.strings.t
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -201,7 +203,7 @@ fun WheelScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
-            "Volante",
+            t("Volante"),
             style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.semantics { heading() },
         )
@@ -210,18 +212,18 @@ fun WheelScreen(
             AvisoTarjeta(
                 titulo = "Modo solo lectura",
                 texto = "Puedes consultar valores, pero desde esta pantalla " +
-                    "no se escribirá ningún ajuste.",
+                    t("no se escribirá ningún ajuste."),
             )
         }
 
         if (aroDetectado) {
-            Text("Aro ESX detectado", style = MaterialTheme.typography.titleMedium)
+            Text(t("Aro ESX detectado"), style = MaterialTheme.typography.titleMedium)
         } else {
             AvisoTarjeta(
                 titulo = "No se detecta el aro",
                 texto = "No se ha confirmado el volante ESX (sin conexión " +
                     "con la base tampoco puede confirmarse). Revisa que " +
-                    "está bien encajado. No se enviarán ajustes de LED.",
+                    t("está bien encajado. No se enviarán ajustes de LED."),
             )
         }
 
@@ -231,14 +233,14 @@ fun WheelScreen(
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text("Luz de cambio", style = MaterialTheme.typography.titleMedium)
+                Text(t("Luz de cambio"), style = MaterialTheme.typography.titleMedium)
                 VistaPreviaLed()
                 Text(
-                    "Vista previa de 10 LED. Es solo una representación; no cambia el volante.",
+                    t("Vista previa de 10 LED. Es solo una representación; no cambia el volante."),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Text(
-                    "En Xbox la telemetría de revoluciones la da la consola al R3; " +
+                    t("En Xbox la telemetría de revoluciones la da la consola al R3; ") +
                         "esta app no puede inyectarla y no se da por fiable hasta probarla en AC/ACC.",
                     style = MaterialTheme.typography.bodySmall,
                 )
@@ -259,7 +261,7 @@ fun WheelScreen(
                 enabled = false,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .semantics { contentDescription = "Brillo de los LED, no disponible" },
+                    .semantics { contentDescription = t("Brillo de los LED, no disponible") },
             )
         }
 
@@ -273,13 +275,13 @@ fun WheelScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Activada", style = MaterialTheme.typography.bodyMedium)
+                Text(t("Activada"), style = MaterialTheme.typography.bodyMedium)
                 Switch(
                     checked = false,
                     onCheckedChange = null,
                     enabled = false,
                     modifier = Modifier.semantics {
-                        contentDescription = "Luz de cambio, no disponible"
+                        contentDescription = t("Luz de cambio, no disponible")
                     },
                 )
             }
@@ -317,7 +319,7 @@ private fun VistaPreviaLed() {
             .fillMaxWidth()
             .semantics {
                 contentDescription =
-                    "Vista previa de 10 LED, de verde a rojo. No cambia el volante."
+                    t("Vista previa de 10 LED, de verde a rojo. No cambia el volante.")
             },
         horizontalArrangement = Arrangement.SpaceEvenly,
     ) {
@@ -373,7 +375,7 @@ fun PedalsScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
-            "Pedales",
+            t("Pedales"),
             style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.semantics { heading() },
         )
@@ -381,14 +383,14 @@ fun PedalsScreen(
         AvisoTarjeta(
             titulo = "SR-P Lite con Performance Kit",
             texto = "Tu freno lleva el Performance Kit. El muelle y el elastómero dan la " +
-                "resistencia física; esta app solo cambia la respuesta que recibe el juego.",
+                t("resistencia física; esta app solo cambia la respuesta que recibe el juego."),
         )
 
         if (modoSoloLectura) {
             AvisoTarjeta(
                 titulo = "Modo solo lectura",
                 texto = "Puedes consultar valores, pero desde esta pantalla " +
-                    "no se escribirá ningún ajuste.",
+                    t("no se escribirá ningún ajuste."),
             )
         }
 
@@ -404,7 +406,7 @@ fun PedalsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        "Salida en vivo",
+                        t("Salida en vivo"),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.weight(1f),
                     )
@@ -412,7 +414,7 @@ fun PedalsScreen(
 modifier = Modifier.heightIn(min = 48.dp),
                         onClick = if (enVivo.lecturaPausada) onReanudarLectura else onPausarLectura,
                     ) {
-                        Text(if (enVivo.lecturaPausada) "Reanudar lectura" else "Pausar lectura")
+                        Text(if (enVivo.lecturaPausada) t("Reanudar lectura") else t("Pausar lectura"))
                     }
                 }
                 BarraPedal("Acelerador", enVivo.aceleradorPorcentaje)
@@ -424,10 +426,10 @@ modifier = Modifier.heightIn(min = 48.dp),
                 AvisoReposoOFondo("acelerador", enVivo.aceleradorPorcentaje)
                 AvisoReposoOFondo("freno", enVivo.frenoPorcentaje)
                 Text(
-                    "Solo lectura (grupo 37): pisar los pedales no escribe " +
-                        "ningún ajuste. Si las barras se mueven aquí pero el " +
-                        "juego no reconoce los pedales, el problema está en " +
-                        "el perfil del juego (asignación o inversión de ejes), " +
+                    t("Solo lectura (grupo 37): pisar los pedales no escribe ") +
+                        t("ningún ajuste. Si las barras se mueven aquí pero el ") +
+                        t("juego no reconoce los pedales, el problema está en ") +
+                        t("el perfil del juego (asignación o inversión de ejes), ") +
                         "no en el hardware.",
                     style = MaterialTheme.typography.bodySmall,
                 )
@@ -460,7 +462,7 @@ modifier = Modifier.heightIn(min = 48.dp),
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text("Freno: una sola progresividad", style = MaterialTheme.typography.titleMedium)
+                Text(t("Freno: una sola progresividad"), style = MaterialTheme.typography.titleMedium)
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -470,7 +472,7 @@ modifier = Modifier.heightIn(min = 48.dp),
 modifier = Modifier.heightIn(min = 48.dp),
                             selected = juego == opcion,
                             onClick = { onJuegoChange(opcion) },
-                            label = { Text(opcion.etiqueta) },
+                            label = { Text(t(opcion.etiqueta)) },
                         )
                     }
                 }
@@ -478,24 +480,24 @@ modifier = Modifier.heightIn(min = 48.dp),
                     when (capa) {
                         CapaGamma.JUEGO ->
                             "En Competizione la progresividad la pone el juego: deja la curva " +
-                                "Moza lineal y pon el Brake Gamma en el menú del juego. " +
+                                t("Moza lineal y pon el Brake Gamma en el menú del juego. ") +
                                 "La app no puede cambiarlo en Xbox."
                         CapaGamma.CURVA_MOZA ->
                             "En Assetto Corsa el menú de Xbox no expone gamma de freno: la " +
-                                "progresividad se emula con la curva Moza «Más progresiva» y " +
+                                t("progresividad se emula con la curva Moza «Más progresiva» y ") +
                                 "no se toca ninguna gamma en el juego."
                     },
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Text(
-                    "Nunca apiles gamma en el juego y curva progresiva en Moza a la vez: " +
-                        "el primer tramo apenas frenaría y el final quedaría comprimido.",
+                    t("Nunca apiles gamma en el juego y curva progresiva en Moza a la vez: ") +
+                        t("el primer tramo apenas frenaría y el final quedaría comprimido."),
                     style = MaterialTheme.typography.bodySmall,
                 )
 
                 val gammaTexto = String.format(java.util.Locale("es", "ES"), "%.2f", gammaFreno)
                 Text(
-                    "Gamma de freno objetivo: $gammaTexto",
+                    t("Gamma de freno objetivo: $gammaTexto"),
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -508,11 +510,11 @@ modifier = Modifier.heightIn(min = 48.dp),
                         .fillMaxWidth()
                         .semantics {
                             contentDescription =
-                                "Gamma de freno objetivo, $gammaTexto, rango seguro 1,30 a 1,80"
+                                t("Gamma de freno objetivo, $gammaTexto, rango seguro 1,30 a 1,80")
                         },
                 )
                 Text(
-                    "Punto de partida 1,50 con el Performance Kit. Prueba entre 1,30 y 1,80, " +
+                    t("Punto de partida 1,50 con el Performance Kit. Prueba entre 1,30 y 1,80, ") +
                         "de 0,10 en 0,10 y una sola variable cada vez. El freno es global: " +
                         "no cambia por coche para cuidar tu memoria muscular.",
                     style = MaterialTheme.typography.bodySmall,
@@ -564,7 +566,7 @@ modifier = Modifier.heightIn(min = 48.dp),
         AvisoTarjeta(
             titulo = "Calibración de pedales",
             texto = "Hazla en la app oficial de Moza. Esta app no la ejecuta. " +
-                "Invertir un pedal tampoco está disponible en esta versión por seguridad.",
+                t("Invertir un pedal tampoco está disponible en esta versión por seguridad."),
         )
     }
 }
@@ -626,8 +628,8 @@ private fun AvisoReposoOFondo(nombreMinuscula: String, porcentaje: Float?) {
     // Solo avisos informativos; nunca se corrige nada automáticamente.
     if (valor in 3f..20f) {
         Text(
-            "Si no estás pisando, el $nombreMinuscula no vuelve a cero " +
-                "(queda en ${valor.roundToInt()} %). Revisa que el pedal está libre " +
+            t("Si no estás pisando, el $nombreMinuscula no vuelve a cero ") +
+                t("(queda en ${valor.roundToInt()} %). Revisa que el pedal está libre ") +
                 "antes de cambiar rangos. No se ha modificado nada.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.error,
@@ -650,8 +652,8 @@ private fun SelectorCurva(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(titulo, style = MaterialTheme.typography.titleMedium)
-            Text(ayuda, style = MaterialTheme.typography.bodySmall)
+            Text(t(titulo), style = MaterialTheme.typography.titleMedium)
+            Text(t(ayuda), style = MaterialTheme.typography.bodySmall)
             if (!habilitado && motivoBloqueo != null) {
                 Text(
                     motivoBloqueo,
@@ -673,7 +675,7 @@ private fun SelectorCurva(
                         .padding(vertical = 6.dp)
                         .semantics {
                             contentDescription =
-                                "$titulo: ${curva.nombre}. ${curva.descripcion}" +
+                                t("$titulo: ${curva.nombre}. ${curva.descripcion}") +
                                     if (elegida) " Seleccionada." else ""
                         },
                     verticalAlignment = Alignment.CenterVertically,
@@ -690,16 +692,16 @@ private fun SelectorCurva(
                                 MaterialTheme.colorScheme.onSurfaceVariant
                             },
                         )
-                        Text(curva.descripcion, style = MaterialTheme.typography.bodySmall)
+                        Text(t(curva.descripcion), style = MaterialTheme.typography.bodySmall)
                     }
                     if (elegida) {
-                        Text("Elegida", style = MaterialTheme.typography.labelMedium)
+                        Text(t("Elegida"), style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }
             VistaPreviaCurva(seleccionada)
             Text(
-                "Vista previa de «${seleccionada.nombre}»: recorrido pisado frente a señal enviada.",
+                t("Vista previa de «${seleccionada.nombre}»: recorrido pisado frente a señal enviada."),
                 style = MaterialTheme.typography.bodySmall,
             )
         }
@@ -716,7 +718,7 @@ private fun VistaPreviaCurva(curva: CurvaPedal) {
             .height(110.dp)
             .semantics {
                 contentDescription =
-                    "Gráfico de la curva ${curva.nombre}: " +
+                    t("Gráfico de la curva ${curva.nombre}: ") +
                         curva.puntosY.joinToString(", ") { "${it.roundToInt()} por ciento" }
             },
     ) {
@@ -760,8 +762,8 @@ private fun AvisoTarjeta(titulo: String, texto: String) {
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text(titulo, style = MaterialTheme.typography.titleSmall)
-            Text(texto, style = MaterialTheme.typography.bodyMedium)
+            Text(t(titulo), style = MaterialTheme.typography.titleSmall)
+            Text(t(texto), style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
@@ -794,16 +796,16 @@ private fun ControlNoDisponible(
                     modifier = Modifier.weight(1f),
                 )
                 Text(
-                    "No disponible",
+                    t("No disponible"),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Text(ayuda, style = MaterialTheme.typography.bodySmall)
-            Text("Valor: $valorTexto", style = MaterialTheme.typography.bodyMedium)
+            Text(t(ayuda), style = MaterialTheme.typography.bodySmall)
+            Text(t("Valor: $valorTexto"), style = MaterialTheme.typography.bodyMedium)
             Text(
-                "Todavía no se ha confirmado cómo se cambia este ajuste en tu equipo. " +
-                    "No se enviará ningún comando.",
+                t("Todavía no se ha confirmado cómo se cambia este ajuste en tu equipo. ") +
+                    t("No se enviará ningún comando."),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

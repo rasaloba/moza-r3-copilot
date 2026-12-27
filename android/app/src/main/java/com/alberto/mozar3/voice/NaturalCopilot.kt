@@ -81,7 +81,15 @@ object NaturalCopilot {
     fun understand(
         text: String,
         history: List<PastTrial> = emptyList(),
+        language: VoiceLanguage = VoiceLanguage.ES,
     ): NaturalUnderstanding? {
+        if (language == VoiceLanguage.EN) {
+            val es = understand(EnglishVoice.toSpanish(text), history) ?: return null
+            return es.copy(
+                advice = es.advice?.let { localizeAdvice(it) },
+                plan = es.plan?.let { localizePlan(it) },
+            )
+        }
         val segments = segment(text)
         if (segments.isEmpty()) return null
 
@@ -164,7 +172,8 @@ object NaturalCopilot {
      * para este síntoma (o su familia: sobreviraje/subviraje).
      * Si la última vez ese mismo ajuste funcionó, el veto se levanta.
      */
-    fun planFor(advice: SymptomAdvice, history: List<PastTrial>): TrialPlan {
+    fun planFor(advice: SymptomAdvice, history: List<PastTrial>, language: VoiceLanguage = VoiceLanguage.ES): TrialPlan {
+        if (language == VoiceLanguage.EN) return localizePlan(planFor(advice, history))
         val candidates = mutableListOf<Map<String, Int>>()
         for ((id, delta) in advice.baseDeltas) candidates += mapOf(id to delta)
         for (alt in ALTERNATIVES[advice.symptom].orEmpty()) {
@@ -466,5 +475,17 @@ object NaturalCopilot {
         Symptom.GIRO_EXCESIVO to listOf(
             mapOf("frictionPercent" to 5), mapOf("naturalInertia" to 20),
         ),
+    )
+
+    private fun localizeAdvice(a: SymptomAdvice): SymptomAdvice = a.copy(
+        diagnosis = EnglishVoice.fromSpanish(a.diagnosis),
+        gameSetupHint = EnglishVoice.fromSpanish(a.gameSetupHint),
+        spokenSummary = EnglishVoice.fromSpanish(a.spokenSummary),
+    )
+
+    private fun localizePlan(p: TrialPlan): TrialPlan = p.copy(
+        steps = p.steps.map { it.copy(instruction = EnglishVoice.fromSpanish(it.instruction)) },
+        vetoed = p.vetoed.map { EnglishVoice.fromSpanish(it) },
+        explanation = EnglishVoice.fromSpanish(p.explanation),
     )
 }

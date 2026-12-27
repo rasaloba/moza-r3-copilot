@@ -1,5 +1,7 @@
 package com.alberto.mozar3.ui
 
+import com.alberto.mozar3.ui.strings.t
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -246,12 +248,12 @@ fun CarsScreen(
       item(key = "cabecera") {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                "Coches",
+                t("Coches"),
                 style = MaterialTheme.typography.headlineMedium,
                 modifier = Modifier.semantics { heading() },
             )
             Text(
-                "${visibleCars.size} de ${cars.size} coches",
+                t("${visibleCars.size} de ${cars.size} coches"),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -259,8 +261,8 @@ fun CarsScreen(
                 value = query,
                 onValueChange = { query = it },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Buscar marca, modelo o alias") },
-                placeholder = { Text("Por ejemplo: Porsche 911 Competizione") },
+                label = { Text(t("Buscar marca, modelo o alias")) },
+                placeholder = { Text(t("Por ejemplo: Porsche 911 Competizione")) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 trailingIcon = {
@@ -268,9 +270,9 @@ fun CarsScreen(
                         TextButton(
                             onClick = { query = "" },
                             modifier = Modifier.semantics {
-                                contentDescription = "Limpiar búsqueda"
+                                contentDescription = t("Limpiar búsqueda")
                             }.heightIn(min = 48.dp),
-                        ) { Text("Limpiar") }
+                        ) { Text(t("Limpiar")) }
                     }
                 },
             )
@@ -313,7 +315,7 @@ fun CarsScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text("Ordenar por", style = MaterialTheme.typography.labelLarge)
+                Text(t("Ordenar por"), style = MaterialTheme.typography.labelLarge)
                 CarSort.values().forEach { option ->
                     SelectableChip(
                         label = option.label,
@@ -347,7 +349,7 @@ fun CarsScreen(
                         cars.isEmpty() ->
                             "Espera a que carguen los perfiles; si el aviso de " +
                                 "arriba marca un error, los datos no se han " +
-                                "podido leer y no hay nada que buscar todavía."
+                                t("podido leer y no hay nada que buscar todavía.")
                         gameFilter == CarGameFilter.FAVORITES && query.isBlank() ->
                             "Sin favoritos todavía. Marca un coche como favorito para encontrarlo rápido."
                         gameFilter == CarGameFilter.RECENT && query.isBlank() ->
@@ -365,7 +367,7 @@ modifier = Modifier.heightIn(min = 48.dp),
                             selectedClass = null
                         },
                     ) {
-                        Text("Limpiar filtros")
+                        Text(t("Limpiar filtros"))
                     }
                 }
             }
@@ -405,7 +407,7 @@ private fun CarRow(
             )
             .semantics {
                 contentDescription =
-                    "${car.name}, ${car.game}, clase ${car.carClass}, " +
+                    t("${car.name}, ${car.game}, clase ${car.carClass}, ") +
                         "giro total ${car.lockDegreesTotal} grados, " +
                         "dureza ${car.effortLabel}" +
                         (difficulty?.let { ", dificultad ${it.lowercase()}" } ?: "") +
@@ -442,7 +444,7 @@ private fun CarRow(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    "${shortGameCode(car)} · Clase ${car.carClass}" +
+                    t("${shortGameCode(car)} · Clase ${car.carClass}") +
                         (car.content?.let { " · $it" } ?: ""),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -450,7 +452,7 @@ private fun CarRow(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    "Giro ${car.lockDegreesTotal}° · Dureza ${car.effortLabel}" +
+                    t("Giro ${car.lockDegreesTotal}° · Dureza ${car.effortLabel}") +
                         (difficulty?.let { " · Dificultad ${it.lowercase()}" } ?: "") +
                         if (car.lockConfidence.equals("baja", ignoreCase = true)) {
                             " · Ángulo estimado"
@@ -461,7 +463,7 @@ private fun CarRow(
                 )
                 if (car.isRecent) {
                     Text(
-                        "Usado recientemente",
+                        t("Usado recientemente"),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -566,7 +568,7 @@ fun CarDetailScreen(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(
-modifier = Modifier.heightIn(min = 48.dp),onClick = onBack) { Text("‹ Volver") }
+modifier = Modifier.heightIn(min = 48.dp),onClick = onBack) { Text(t("‹ Volver")) }
             TextButton(
                 onClick = { onToggleFavorite(car) },
                 modifier = Modifier.weight(1f).semantics {
@@ -604,7 +606,7 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = onBack) { Text("‹ Volver")
                 modifier = Modifier.semantics { heading() },
             )
             Text(
-                "${car.game} · Clase ${car.carClass}" +
+                t("${car.game} · Clase ${car.carClass}") +
                     (car.content?.let { " · $it" } ?: ""),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -613,7 +615,7 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = onBack) { Text("‹ Volver")
                 DifficultyChip(difficulty)
             }
             if (descriptionText != null) {
-                Text(descriptionText, style = MaterialTheme.typography.bodyLarge)
+                Text(t(descriptionText), style = MaterialTheme.typography.bodyLarge)
             }
         }
 
@@ -671,8 +673,8 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = onBack) { Text("‹ Volver")
             )
             if (car.lockDegreesTotal > 900 && !isCompetizione) {
                 NoticeText(
-                    "Se aplicará 900° como máximo hasta validar en tu Xbox que un giro " +
-                        "mayor mantiene la relación 1:1. El dato completo del coche es " +
+                    t("Se aplicará 900° como máximo hasta validar en tu Xbox que un giro ") +
+                        t("mayor mantiene la relación 1:1. El dato completo del coche es ") +
                         "${car.lockDegreesTotal}°.",
                 )
             }
@@ -682,13 +684,13 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = onBack) { Text("‹ Volver")
                         "el tope de este coche (${car.lockDegreesTotal}°)."
                 } else {
                     "En Assetto Corsa se propone el giro del coche con el límite seguro " +
-                        "indicado. Comprueba la relación 1:1 antes de salir a pista."
+                        t("indicado. Comprueba la relación 1:1 antes de salir a pista.")
                 },
             )
-            DetailLine("Confianza del ángulo", confidenceText(car.lockConfidence))
+            DetailLine("Confianza del ángulo", confidenceText(t(car.lockConfidence)))
             if (car.explanationEs.isNotBlank()) {
                 Text(
-                    "Base del perfil: ${car.explanationEs}",
+                    t("Base del perfil: ${car.explanationEs}"),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -699,21 +701,21 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = onBack) { Text("‹ Volver")
         // la confirmación con el diff exacto sigue saliendo antes de escribir.
         DetailSection(title = "Aplicar a tu R3", highlight = true) {
             Text(
-                "Aplica el ángulo y el FFB de este perfil a la base. Antes verás " +
-                    "las diferencias exactas y podrás cancelar; después, deshacerlo.",
+                t("Aplica el ángulo y el FFB de este perfil a la base. Antes verás ") +
+                    t("las diferencias exactas y podrás cancelar; después, deshacerlo."),
                 style = MaterialTheme.typography.bodyMedium,
             )
             if (!canApplyProfile && !applyBlockedReason.isNullOrBlank()) {
-                NoticeText(applyBlockedReason)
+                NoticeText(t(applyBlockedReason))
             }
             if (canApplyProfile && applyPlan == null) {
                 NoticeText(
-                    "Al pulsar se leerá primero tu R3 y verás las diferencias " +
-                        "exactas antes de confirmar. No se escribe nada sin tu confirmación.",
+                    t("Al pulsar se leerá primero tu R3 y verás las diferencias ") +
+                        t("exactas antes de confirmar. No se escribe nada sin tu confirmación."),
                 )
             }
             if (alreadyMatches) {
-                NoticeText("Tu R3 ya coincide con este perfil: no hay nada que aplicar.")
+                NoticeText(t("Tu R3 ya coincide con este perfil: no hay nada que aplicar."))
             }
             Button(
                 onClick = {
@@ -743,7 +745,7 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = onBack) { Text("‹ Volver")
                         .height(52.dp),
                 ) {
                     Text(
-                        "Deshacer última aplicación",
+                        t("Deshacer última aplicación"),
                         style = MaterialTheme.typography.labelLarge,
                     )
                 }
@@ -770,8 +772,8 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = onBack) { Text("‹ Volver")
                 style = MaterialTheme.typography.bodyLarge,
             )
             Text(
-                "«Más duro» y «más blando» guardan tu preferencia para este coche. " +
-                    "No cambian la dureza física de los pedales.",
+                t("«Más duro» y «más blando» guardan tu preferencia para este coche. ") +
+                    t("No cambian la dureza física de los pedales."),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -781,52 +783,52 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = onBack) { Text("‹ Volver")
                     enabled = car.userHardnessOffsetPct > -30,
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                 ) {
-                    Text("Más blando")
+                    Text(t("Más blando"))
                 }
                 OutlinedButton(
                     onClick = { onHarder(car) },
                     enabled = car.userHardnessOffsetPct < 20,
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                 ) {
-                    Text("Más duro")
+                    Text(t("Más duro"))
                 }
             }
             when {
                 car.userHardnessOffsetPct >= 20 -> NoticeText(
-                    "Ya estás en el máximo seguro de dureza para este perfil. No se ha subido más.",
+                    t("Ya estás en el máximo seguro de dureza para este perfil. No se ha subido más."),
                 )
                 car.userHardnessOffsetPct <= -30 -> NoticeText(
-                    "Ya estás en el mínimo seguro de dureza para este perfil. No se ha bajado más.",
+                    t("Ya estás en el mínimo seguro de dureza para este perfil. No se ha bajado más."),
                 )
             }
             if (car.userHardnessOffsetPct != 0) {
                 TextButton(
 modifier = Modifier.heightIn(min = 48.dp),onClick = { onResetHardness(car) }) {
-                    Text("Restablecer mi ajuste")
+                    Text(t("Restablecer mi ajuste"))
                 }
             }
         }
 
         DetailSection(title = "Perfil para tu Moza") {
             Text(
-                "Esto es lo que la app escribirá en la base al aplicar el perfil. " +
-                    "Antes verás las diferencias exactas frente a tu R3, podrás " +
-                    "cancelar y, después, deshacerlo. El filtro y la sensibilidad " +
+                t("Esto es lo que la app escribirá en la base al aplicar el perfil. ") +
+                    t("Antes verás las diferencias exactas frente a tu R3, podrás ") +
+                    t("cancelar y, después, deshacerlo. El filtro y la sensibilidad ") +
                     "de carretera no se aplican: siguen sin confirmar.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (car.mozaSettings.isEmpty()) {
-                Text("Sin ajustes Moza cargados para este coche.")
+                Text(t("Sin ajustes Moza cargados para este coche."))
             } else {
                 car.mozaSettings.forEach { setting -> SettingLine(setting) }
             }
         }
 
         DetailSection(title = "Ajustes dentro del juego") {
-            NoticeText("Ponlos en el juego; la app no puede cambiarlos en Xbox.")
+            NoticeText(t("Ponlos en el juego; la app no puede cambiarlos en Xbox."))
             if (car.inGameSettings.isEmpty()) {
-                Text("Sin ajustes del juego cargados para este coche.")
+                Text(t("Sin ajustes del juego cargados para este coche."))
             } else {
                 car.inGameSettings.forEach { setting -> SettingLine(setting) }
             }
@@ -834,7 +836,7 @@ modifier = Modifier.heightIn(min = 48.dp),onClick = { onResetHardness(car) }) {
 
         DetailSection(title = "Cambios frente a tu estado actual") {
             if (currentComparisons.isEmpty()) {
-                Text("Pulsa «Aplicar perfil al R3» para leer tu R3 y ver las diferencias exactas antes de confirmar.")
+                Text(t("Pulsa «Aplicar perfil al R3» para leer tu R3 y ver las diferencias exactas antes de confirmar."))
             } else {
                 currentComparisons.forEach { comparison ->
                     DetailLine(
@@ -902,12 +904,12 @@ private fun CarMemorySection(
             onClick = { expanded = !expanded },
             modifier = Modifier.sizeIn(minHeight = 48.dp),
         ) {
-            Text(if (expanded) "Ocultar historial" else "Ver historial")
+            Text(if (expanded) t("Ocultar historial") else t("Ver historial"))
         }
         if (expanded) {
             if (memory.entries.isEmpty()) {
                 Text(
-                    "Todavía no hay cambios guardados para este coche.",
+                    t("Todavía no hay cambios guardados para este coche."),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -939,7 +941,7 @@ private fun CarMemorySection(
             }
             if (memory.canGiveFeedback) {
                 Text(
-                    "¿Cómo fue el último ajuste?",
+                    t("¿Cómo fue el último ajuste?"),
                     style = MaterialTheme.typography.bodyLarge,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -948,56 +950,56 @@ private fun CarMemorySection(
                         modifier = Modifier.weight(1f).sizeIn(minHeight = 48.dp)
                             .semantics {
                                 contentDescription =
-                                    "El último ajuste funcionó"
+                                    t("El último ajuste funcionó")
                             },
-                    ) { Text("Funcionó") }
+                    ) { Text(t("Funcionó")) }
                     OutlinedButton(
                         onClick = { onFeedback("IGUAL") },
                         modifier = Modifier.weight(1f).sizeIn(minHeight = 48.dp)
                             .semantics {
                                 contentDescription =
-                                    "El último ajuste igual"
+                                    t("El último ajuste igual")
                             },
-                    ) { Text("Igual") }
+                    ) { Text(t("Igual")) }
                     OutlinedButton(
                         onClick = { onFeedback("NO_FUNCIONO") },
                         modifier = Modifier.weight(1f).sizeIn(minHeight = 48.dp)
                             .semantics {
                                 contentDescription =
-                                    "El último ajuste no funcionó"
+                                    t("El último ajuste no funcionó")
                             },
-                    ) { Text("No funcionó") }
+                    ) { Text(t("No funcionó")) }
                     OutlinedButton(
                         onClick = { onFeedback("PEOR") },
                         modifier = Modifier.weight(1f).sizeIn(minHeight = 48.dp)
                             .semantics {
                                 contentDescription =
-                                    "El último ajuste fue a peor"
+                                    t("El último ajuste fue a peor")
                             },
-                    ) { Text("Peor") }
+                    ) { Text(t("Peor")) }
                 }
             }
             if (memory.canUndoLast) {
                 OutlinedButton(
                     onClick = onUndoLast,
                     modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 52.dp),
-                ) { Text("Deshacer último ajuste") }
+                ) { Text(t("Deshacer último ajuste")) }
             }
             TextButton(
                 onClick = { showResetConfirm = true },
                 modifier = Modifier.sizeIn(minHeight = 48.dp),
-            ) { Text("Restablecer a perfil original") }
+            ) { Text(t("Restablecer a perfil original")) }
         }
     }
     if (showResetConfirm) {
         AlertDialog(
             onDismissRequest = { showResetConfirm = false },
-            title = { Text("¿Restablecer a perfil original?") },
+            title = { Text(t("¿Restablecer a perfil original?")) },
             text = {
                 Text(
-                    "Se borran tus ajustes guardados y el historial de este " +
-                        "coche. Si tu R3 está conectado, también se deshacen " +
-                        "esos ajustes en la base, con verificación por lectura.",
+                    t("Se borran tus ajustes guardados y el historial de este ") +
+                        t("coche. Si tu R3 está conectado, también se deshacen ") +
+                        t("esos ajustes en la base, con verificación por lectura."),
                 )
             },
             confirmButton = {
@@ -1005,12 +1007,12 @@ private fun CarMemorySection(
 modifier = Modifier.heightIn(min = 48.dp),onClick = {
                     showResetConfirm = false
                     onReset()
-                }) { Text("Restablecer") }
+                }) { Text(t("Restablecer")) }
             },
             dismissButton = {
                 TextButton(
 modifier = Modifier.heightIn(min = 48.dp),onClick = { showResetConfirm = false }) {
-                    Text("Cancelar")
+                    Text(t("Cancelar"))
                 }
             },
         )
@@ -1030,44 +1032,44 @@ private fun ApplyPlanConfirmationDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Aplicar al R3: ${plan.tituloEs}") },
+        title = { Text(t("Aplicar al R3: ${plan.tituloEs}")) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (plan.cambios.isEmpty()) {
-                    Text("Sin cambios: tu R3 ya coincide con el destino.")
+                    Text(t("Sin cambios: tu R3 ya coincide con el destino."))
                 } else {
                     Text(
-                        "Se cambiarán ${plan.cambios.size} ajustes, en este orden. " +
-                            "Cada escritura se verificará releyendo el valor.",
+                        t("Se cambiarán ${plan.cambios.size} ajustes, en este orden. ") +
+                            t("Cada escritura se verificará releyendo el valor."),
                         fontWeight = FontWeight.SemiBold,
                     )
                     plan.cambios.forEach { cambio ->
-                        Text("• ${cambio.descripcionEs()}")
+                        Text(t("• ${cambio.descripcionEs()}"))
                     }
                 }
                 if (plan.sinLectura.isNotEmpty()) {
                     Text(
-                        "Sin lectura previa (no se tocarán): " +
+                        t("Sin lectura previa (no se tocarán): ") +
                             plan.sinLectura.joinToString(", ") { it.nombreEs },
                         color = MaterialTheme.colorScheme.error,
                     )
                 }
                 if (plan.excluidos.isNotEmpty()) {
-                    Text("No se aplicará:", fontWeight = FontWeight.SemiBold)
+                    Text(t("No se aplicará:"), fontWeight = FontWeight.SemiBold)
                     plan.excluidos.forEach { excluido ->
-                        Text("• ${excluido.nombreEs}: ${excluido.motivoEs}")
+                        Text(t("• ${excluido.nombreEs}: ${excluido.motivoEs}"))
                     }
                 }
                 if (plan.guiaEnJuegoEs.isNotEmpty()) {
-                    Text("Pon a mano en el juego:", fontWeight = FontWeight.SemiBold)
-                    plan.guiaEnJuegoEs.forEach { linea -> Text("• $linea") }
+                    Text(t("Pon a mano en el juego:"), fontWeight = FontWeight.SemiBold)
+                    plan.guiaEnJuegoEs.forEach { linea -> Text(t("• $linea")) }
                 }
-                plan.avisosEs.forEach { aviso -> NoticeText(aviso) }
+                plan.avisosEs.forEach { aviso -> NoticeText(t(aviso)) }
                 Text(
-                    "Se guarda el estado actual para poder deshacer. " +
+                    t("Se guarda el estado actual para poder deshacer. ") +
                         "Volante quieto y sin partida en curso.",
                 )
             }
@@ -1075,12 +1077,12 @@ private fun ApplyPlanConfirmationDialog(
         confirmButton = {
             Button(
 modifier = Modifier.heightIn(min = 48.dp),onClick = onConfirm, enabled = plan.cambios.isNotEmpty()) {
-                Text("Aplicar al R3")
+                Text(t("Aplicar al R3"))
             }
         },
         dismissButton = {
             TextButton(
-modifier = Modifier.heightIn(min = 48.dp),onClick = onDismiss) { Text("Cancelar") }
+modifier = Modifier.heightIn(min = 48.dp),onClick = onDismiss) { Text(t("Cancelar")) }
         },
     )
 }
@@ -1146,7 +1148,7 @@ private fun SettingLine(setting: CarSettingUi) {
     // («En el juego»): se muestran como viñetas, sin repetir la etiqueta.
     if (setting.label.equals("En el juego", ignoreCase = true)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("•", style = MaterialTheme.typography.bodyLarge)
+            Text(t("•"), style = MaterialTheme.typography.bodyLarge)
             Text(
                 setting.value,
                 modifier = Modifier.weight(1f),
@@ -1199,7 +1201,7 @@ private fun SelectableChip(
             modifier = chipModifier.heightIn(min = 48.dp),
             contentPadding = PaddingValues(horizontal = 14.dp),
         ) {
-            Text(label)
+            Text(t(label))
         }
     } else {
         OutlinedButton(
@@ -1207,7 +1209,7 @@ private fun SelectableChip(
             modifier = chipModifier.heightIn(min = 48.dp),
             contentPadding = PaddingValues(horizontal = 14.dp),
         ) {
-            Text(label)
+            Text(t(label))
         }
     }
 }
@@ -1221,8 +1223,9 @@ private fun SelectableChip(
 @Composable
 private fun rememberCarDescriptions(): CarDescriptionIndex {
     val context = LocalContext.current
-    return remember(context) {
-        val loaded = runCatching { CarDescriptions.load(context) }
+    val english = com.alberto.mozar3.ui.strings.UiLanguage.current == com.alberto.mozar3.voice.VoiceLanguage.EN
+    return remember(context, english) {
+        val loaded = runCatching { CarDescriptions.load(context, english) }
             .getOrDefault(emptyMap())
         CarDescriptionIndex(loaded)
     }
@@ -1262,9 +1265,9 @@ private fun difficultyLabel(raw: String?): String? {
     val value = raw?.trim()?.takeIf { it.isNotBlank() } ?: return null
     val normalized = normalizeCarSearchText(value)
     return when {
-        "dificil" in normalized || normalized == "alta" -> "Difícil"
-        "facil" in normalized || normalized == "baja" -> "Fácil"
-        "media" in normalized || "medio" in normalized -> "Media"
+        "dificil" in normalized || normalized == "alta" || normalized == "hard" -> t("Difícil")
+        "facil" in normalized || normalized == "baja" || normalized == "easy" -> t("Fácil")
+        "media" in normalized || "medio" in normalized || normalized == "medium" -> t("Media")
         else -> value.replaceFirstChar { it.uppercase() }
     }
 }
@@ -1300,7 +1303,7 @@ private fun DifficultyChip(label: String) {
         color = container,
         contentColor = content,
         modifier = Modifier.semantics(mergeDescendants = true) {
-            contentDescription = "Dificultad ${label.lowercase()}"
+            contentDescription = t("Dificultad ${label.lowercase()}")
         },
     ) {
         Row(
@@ -1314,7 +1317,7 @@ private fun DifficultyChip(label: String) {
                     .background(content, CircleShape),
             )
             Text(
-                "Dificultad: $label",
+                t("Dificultad: $label"),
                 style = MaterialTheme.typography.labelLarge,
             )
         }

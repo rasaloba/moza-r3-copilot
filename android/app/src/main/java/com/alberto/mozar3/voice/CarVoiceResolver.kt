@@ -105,7 +105,11 @@ object CarVoiceResolver {
         rawInput: String,
         catalog: List<CarVoiceEntry>,
         gameContext: CarGame? = null,
+        language: VoiceLanguage = VoiceLanguage.ES,
     ): CarVoiceResult {
+        if (language == VoiceLanguage.EN) {
+            return resolve(EnglishVoice.toSpanish(rawInput), catalog, gameContext)
+        }
         val corregido = applyCorrection(stripFillers(normalize(rawInput)))
             ?: return CarVoiceResult.NotFound(
                 "¿Mejor cuál? Dime la marca y el modelo completo."
@@ -242,7 +246,13 @@ object CarVoiceResolver {
         rawInput: String,
         options: List<CarVoiceEntry>,
         previous: CarVoiceEntry? = null,
+        language: VoiceLanguage = VoiceLanguage.ES,
     ): CarVoiceEntry? {
+        if (language == VoiceLanguage.EN) {
+            return resolveDisambiguationAnswer(
+                EnglishVoice.toSpanish(rawInput), options, previous,
+            )
+        }
         if (options.isEmpty()) return null
         val input = applyCorrection(stripFillers(normalize(rawInput)))
             ?: return null

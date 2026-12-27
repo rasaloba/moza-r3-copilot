@@ -160,7 +160,8 @@ object ParameterVoiceParser {
 
     // ------------------------------------------------------------------ API
 
-    fun parse(texto: String, contexto: VoiceParseContext = VoiceParseContext()): ParameterVoiceResult {
+    fun parse(texto: String, contexto: VoiceParseContext = VoiceParseContext(), language: VoiceLanguage = VoiceLanguage.ES): ParameterVoiceResult {
+        if (language == VoiceLanguage.EN) return parse(EnglishVoice.toSpanish(texto), contexto)
         val tokensCrudos = tokenizar(texto)
         if (tokensCrudos.isEmpty()) return ParameterVoiceResult.NoEntendido()
 
@@ -383,7 +384,8 @@ object ParameterVoiceParser {
      * Un «no» con corrección («no, mejor el otro») niega lo pendiente y el
      * usuario repite la corrección ya sin nada que confirmar a ciegas.
      */
-    fun parseConfirmation(texto: String): VoiceConfirmationAnswer {
+    fun parseConfirmation(texto: String, language: VoiceLanguage = VoiceLanguage.ES): VoiceConfirmationAnswer {
+        if (language == VoiceLanguage.EN) return parseConfirmation(EnglishVoice.toSpanish(texto))
         val tokens = quitarMuletillas(tokenizar(texto))
         if (tokens.isEmpty()) return VoiceConfirmationAnswer.NO_ENTENDIDO
         if (tokens.any { it in setOf("cancela", "cancelar", "olvidalo", "anula", "anulalo") }) {
