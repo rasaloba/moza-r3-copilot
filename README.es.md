@@ -30,6 +30,14 @@ App Android **no oficial** para ajustar una base **MOZA R3** por Bluetooth LE y 
 - Presets oficiales del R3 como referencia y biblioteca local sin cuenta.
 - **Español / English**: selector de idioma en Ajustes que cambia en caliente toda la app y el sistema de voz.
 
+## 🎙️ Probar el copiloto por voz
+
+> **Di: «se me va al final de las curvas»**
+> Si te ha entendido, debe diagnosticar sobreviraje a la salida y proponer un cambio pequeño (amortiguación +5 y fricción -5), esperando tu **«aplícalo»** antes de tocar nada. En inglés igual: «it won't turn under braking» → subviraje a la entrada, fricción -5 y amortiguación -5, esperando «apply it». Si pide repetir o habla de otra cosa, es fallo de reconocimiento de voz, no de la lógica de síntomas.
+
+- **Emparejamiento Bluetooth:** **no** hace falta emparejar el R3 antes en Ajustes de Android. La app lo descubre dentro por Bluetooth LE, sin bonding: abre la app, deja que escanee y conecta con el Moza R3.
+- Probada en el Moza R3 en Xbox; aún no probada en otras bases Moza, y los perfiles por coche están escalados para el R3. Úsala bajo tu responsabilidad.
+
 ## Seguridad FFB ⚠️
 
 Es hardware de force feedback: úsala con el volante quieto, sin partida activa y manos fuera al aplicar cambios.

@@ -30,6 +30,14 @@ Unofficial Android app to tune a **MOZA R3** base over Bluetooth LE and load rea
 - Official R3 presets as reference and a local library, no account needed.
 - **English / Español**: language switch in Settings that changes the whole app and the voice system on the fly.
 
+## 🎙️ Try the voice copilot
+
+> **Say: "it won't turn under braking"**
+> If it understood you, it should answer with an entry-understeer diagnosis and propose one small change (friction -5 and damping -5), asking you to say **"apply it"** before changing anything. If instead it asks you to repeat or talks about something else, that is a voice-recognition miss, not the symptom logic.
+
+- **Bluetooth pairing:** you do **not** need to pair the R3 in Android Settings first. The app discovers it in-app over Bluetooth LE, with no bonding: just open the app, let it scan and connect to the Moza R3.
+- Tested on the Moza R3 on Xbox; not yet tested on other Moza bases, and per-car profiles are scaled for the R3. Use at your own risk.
+
 ## FFB safety ⚠️
 
 This is force-feedback hardware: use it with the wheel still, no active session, and hands off while changes are applied.
