@@ -2,7 +2,7 @@
 
 # Moza R3 Copilot
 
-Hi! I'm Alberto 🙂 I play on Xbox with a Moza R3 and I wanted to tune the Moza R3 my own way, with per-car profiles and a voice copilot that understands how the car behaves on track. I'm sharing it for free in case it's useful to someone else.
+Hi! I'm Alberto 🙂 I made this app for the Moza R3 on Xbox, to tune it my own way, with per-car profiles and a voice copilot that understands how the car behaves on track. I'm sharing it for free in case it's useful to someone else.
 
 It still has rough edges, but I'm really happy to share it. If you try it, I'd love to hear what you think: what you'd like to see changed, what's missing and what you'd improve, in [**Issues**](https://github.com/rasaloba/moza-r3-copilot/issues), in English or Spanish. Thanks for stopping by!
 
