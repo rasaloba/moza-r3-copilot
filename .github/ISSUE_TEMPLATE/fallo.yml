@@ -1,21 +1,22 @@
 name: 🐛 Fallo / Bug report
-description: Algo no funciona como debería
-title: "[Fallo] "
+description: Algo no funciona como debería / Something doesn't work as it should
+title: "[Fallo/Bug] "
 labels: ["bug"]
 body:
   - type: textarea
     id: fallo
     attributes:
       label: Qué pasa / What happens
-      description: Qué esperabas y qué pasó en realidad. En español o en inglés.
+      description: Qué esperabas y qué pasó en realidad. En español o en inglés. / What you expected and what actually happened. In Spanish or English.
     validations:
       required: true
   - type: textarea
     id: pasos
     attributes:
       label: Pasos para repetirlo / Steps to reproduce
+      description: Cómo puedo ver el fallo yo también. / How I can see the bug too.
   - type: input
     id: equipo
     attributes:
       label: Equipo / Setup
-      placeholder: "Xbox Series X|S, Moza R3, aro ESX, Android…"
+      placeholder: "Xbox Series X|S, Moza R3, aro ESX / ESX rim, Android…"

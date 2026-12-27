@@ -1,5 +1,5 @@
 name: 💡 Idea o mejora / Idea or improvement
-description: Qué te gustaría ver, qué echas en falta o qué mejorarías
+description: Qué te gustaría ver, qué echas en falta o qué mejorarías / What you'd like to see, what's missing or what you'd improve
 title: "[Idea] "
 labels: ["enhancement"]
 body:
@@ -7,11 +7,11 @@ body:
     id: idea
     attributes:
       label: Tu idea / Your idea
-      description: Cuéntame qué cambiarías, qué falta o qué mejorarías. En español o en inglés.
+      description: Cuéntame qué cambiarías, qué falta o qué mejorarías. En español o en inglés. / Tell me what you'd change, what's missing or what you'd improve. In Spanish or English.
     validations:
       required: true
   - type: textarea
     id: contexto
     attributes:
       label: Contexto / Context
-      description: Juego (AC/ACC), coche, plataforma y cualquier detalle que ayude.
+      description: Juego (AC/ACC), coche, plataforma y cualquier detalle que ayude. / Game (AC/ACC), car, platform and any detail that helps.
